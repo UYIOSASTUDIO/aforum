@@ -910,6 +910,8 @@ button.danger:hover {
   align-items: center;
   gap: 18px;
   flex-wrap: wrap;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 /* visible vertical divider between user/role and status */
@@ -921,11 +923,25 @@ button.danger:hover {
 }
 
 .b-context {
+  flex: 1 1 18rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   min-width: 0;
-  overflow-wrap: anywhere;
+  max-width: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.b-context a {
+  flex: 0 1 auto;
+  min-width: min-content;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .b-context .sep {
+  flex: 0 0 auto;
   opacity: 0.5;
   margin: 0 6px;
 }
@@ -1551,31 +1567,47 @@ a.row:hover {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .canary-line {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   font-size: 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .canary-key {
+  flex: 0 0 auto;
   opacity: 0.7;
 }
 
 .canary-val {
+  min-width: 0;
+  max-width: 100%;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
 }
 
 .canary-msg {
+  min-width: 0;
+  max-width: 100%;
   font-size: 12px;
   line-height: 1.5;
   opacity: 0.85;
-  hyphens: auto;
-  text-align: justify;
-  text-align-last: left;
-  text-justify: inter-word;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+  hyphens: none;
+  text-align: left;
+  text-align-last: auto;
+  text-justify: auto;
 }
 
 .canary-empty {
@@ -1822,6 +1854,10 @@ a.row:hover {
        Static positioning lets the footer flow at the end of the
        page; `margin-top: auto` (set on the desktop rule above)
        still pushes it to the viewport bottom on short pages. */
+  }
+
+  .b-context {
+    width: 100%;
   }
 
   .b-meta {
