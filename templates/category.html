@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name }} · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span><a href="/boards">boards</a><span class="sep">/</span><a href="/categories/{{ category.slug }}">{{ category.name }}</a>{% endblock %}
+
+{% block content %}
+<header class="thread-head board-thread-head">
+  <div class="thread-head-main">
+    <p class="crumb"><a href="/">board</a> / <a href="/boards">boards</a> / <a href="/categories/{{ category.slug }}">{{ category.name }}</a></p>
+    <h1>{{ category.name }}</h1>
+    <p class="meta">Threads and board activity for {{ category.name }}.</p>
+  </div>
+  <div class="thread-head-actions">
+    {% match current_user %}
+    {% when Some with (_) %}
+      <a class="button" href="/threads/new?category={{ category.slug }}">[ New Thread ]</a>
+    {% when None %}
+      <a class="button" href="/login">[ Login to Post ]</a>
+    {% endmatch %}
+  </div>
+</header>
+
+<div class="cw-stack">
+  <!-- COLUMN LABELS — clickable to sort. Active column carries
+       .active and is rendered as an <a> that toggles the sort
+       off when clicked again. -->
+  <header class="top">
+    <div class="top-logo">{{ category.name }}</div>
+    <div class="top-cols">
+      <a class="c-art{% if sort_id.active %} active{% endif %}"     href="{{ sort_id.href }}">Index</a>
+      <a class="c-name{% if sort_title.active %} active{% endif %}" href="{{ sort_title.href }}">Thread</a>
+      <a class="c-sizes{% if sort_creator.active %} active{% endif %}" href="{{ sort_creator.href }}">Creator</a>
+      <a class="c-mat{% if sort_created.active %} active{% endif %}" href="{{ sort_created.href }}">Created</a>
+      <span class="c-mark"></span>
+      <a class="c-eur{% if sort_messages.active %} active{% endif %}" href="{{ sort_messages.href }}">Messages</a>
+    </div>
+  </header>
+
+  <!-- MAIN BODY -->
+  <section class="body">
+
+    <!-- LEFT ASIDE -->
+    <aside class="aside">
+      <!-- Search - pure-HTML form, server-side filter via ?q= -->
+      <section class="block">
+        <form class="search" method="get" action="">
+          <h3>Search</h3>
+          <div class="search-row">
+            <input class="search-input" type="search" name="q" value="{{ search_query }}" placeholder="thread title..." autocomplete="off" maxlength="120" />
+            <a class="reset-button" href="/categories/{{ category.slug }}">[ Reset ]</a>
+          </div>
+          {% match active_sort %}
+          {% when Some with (s) %}
+            <input type="hidden" name="sort" value="{{ s }}" />
+          {% when None %}
+          {% endmatch %}
+        </form>
+      </section>
+
+      <section class="block block-text">
+        <p>Threads compete for a fixed board catalog. New replies bump a thread to the top unless the thread has reached the bump limit.</p>
+        <p>When the board exceeds its thread limit, the thread with the oldest bump falls off first. Its posts and media are permanently removed.</p>
+        <p>Posting is rate-limited by account and, when available, by client address.</p>
+      </section>
+
+      <section class="block index">
+        <h3>[ Activity Index ]</h3>
+        <dl>
+          <dt>●</dt><dd>Last reply in the last hour.</dd>
+          <dt>○</dt><dd>Last reply in the last 6 hours.</dd>
+        </dl>
+      </section>
+
+      <section class="block index">
+        <h3>[ ID Index ]</h3>
+        <dl>
+          <dt>n</dt><dd>1 — 9999, random</dd>
+        </dl>
+      </section>
+
+    </aside>
+
+    <!-- RIGHT THREAD LIST -->
+    <section class="list" id="threadList">
+
+      <!-- User-created threads (filtered + sorted server-side) -->
+      {% for thread in threads %}
+        <a class="row" href="/threads/{{ thread.id }}/{{ thread.slug }}">
+          <span class="art">{{ thread.id }}</span>
+          <span class="name">{{ thread.title }}</span>
+          <span class="sizes">{{ thread.author }}</span>
+          <span class="mat">{{ thread.created_at }}</span>
+          <span class="mark">{% if thread.activity_level == 2 %}●{% else if thread.activity_level == 1 %}○{% endif %}</span>
+          <span class="eur">{{ thread.reply_count }}</span>
+        </a>
+      {% endfor %}
+      {% if threads.len() == 0 %}
+        <p class="empty catalog-empty">There are no threads yet. Create a thread by clicking [ New Thread ].</p>
+      {% endif %}
+
+    </section>
+  </section>
+
+</div>
+{% endblock %}

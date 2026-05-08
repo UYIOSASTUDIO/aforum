@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Boards · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span><a href="/boards">boards</a>{% endblock %}
+
+{% block content %}
+{# ============================================================
+   BOARDS DIRECTORY
+   Single full-width list of every board on the board, one row
+   per board, with the activity / identity columns the user
+   asked for: ID · Board name · Topic · Active since · Active
+   threads.  Reuses the .thread-head intro block
+   so the page heading sits in the same visual position as on
+   /manual, /audit, /account and the thread view itself.
+   ============================================================ #}
+<article class="thread thread-view boards-page">
+  <header class="thread-head">
+    <div class="thread-head-main">
+      <p class="crumb"><a href="/">board</a> / <a href="/boards">boards</a></p>
+      <h1>Boards</h1>
+      <p class="meta">All discussion boards on this board — pick one to view its threads.</p>
+    </div>
+  </header>
+
+  <section class="boards-table">
+    <div class="boards-table-header">
+      <span class="b-id">Index</span>
+      <span class="b-name">Board name</span>
+      <span class="b-desc">Topic / description</span>
+      <span class="b-since">Active since</span>
+      <span class="b-count">Threads</span>
+    </div>
+
+    {% for board in boards %}
+      <a class="boards-table-row" href="/categories/{{ board.slug }}">
+        <span class="b-id">{{ board.id }}</span>
+        <span class="b-name">{{ board.name }}</span>
+        <span class="b-desc">{{ board.description }}</span>
+        <span class="b-since">{{ board.created_at }}</span>
+        <span class="b-count">{{ board.active_thread_count }}</span>
+      </a>
+    {% endfor %}
+
+    {% if boards.len() == 0 %}
+      <p class="empty">No boards yet.</p>
+    {% endif %}
+  </section>
+</article>
+{% endblock %}

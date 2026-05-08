@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}{{ subject.username }} · Admin · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span><a href="/admin/users">users</a><span class="sep">/</span><a href="/admin/users/{{ subject.id }}">{{ subject.username }}</a>{% endblock %}
+
+{% block content %}
+<article class="thread thread-view">
+  <header class="thread-head">
+    <div class="thread-head-main">
+      <p class="crumb"><a href="/">board</a> / <a href="/admin/users">users</a> / <a href="/admin/users/{{ subject.id }}">{{ subject.username }}</a></p>
+      <h1>User · {{ subject.username }}</h1>
+      <p class="meta">
+        id <code>#{{ subject.id }}</code> · role <code>{{ subject.role }}</code>
+        · created <code>{{ subject.created_at }}</code>
+        {% match subject.last_seen_at %}
+        {% when Some with (ts) %}
+          · last seen <code>{{ ts }}</code>
+        {% when None %}
+        {% endmatch %}
+      </p>
+    </div>
+  </header>
+
+  {% match notice %}
+  {% when Some with (message) %}
+    <p class="alert alert-ok">{{ message }}</p>
+  {% when None %}
+  {% endmatch %}
+
+  {# ----- 2FA enrollment status ----- #}
+  <section class="post">
+    <div class="post-content">
+      <h2>Two-factor authentication</h2>
+      {% match subject.totp_enrolled_at %}
+      {% when Some with (ts) %}
+        <p class="post-body">
+          Enrolled <code>{{ ts }}</code>.  TOTP secrets can only be reset
+          via the CLI (<code>forum-admin user totp-reset {{ subject.username }}</code>).
+        </p>
+      {% when None %}
+        <p class="post-body">
+          {% if subject.role == "admin" %}
+            <strong>Not enrolled.</strong> This admin will be forced to
+            enroll on next login.
+          {% else %}
+            Not enrolled.  Members are not required to enable 2FA.
+          {% endif %}
+        </p>
+      {% endmatch %}
+    </div>
+  </section>
+
+  {% if subject.role == "admin" || subject.role == "moderator" %}
+  <section class="post">
+    <div class="post-content">
+      <h2>Operator secret</h2>
+      <p class="post-body">
+        {% if subject.operator_secret_set == 1 %}
+          Staff secret is set. Rotate it from the CLI with
+          <code>forum-admin user operator-secret {{ subject.username }}</code>.
+        {% else %}
+          <strong>Not set.</strong> This staff account cannot use
+          <code>/staff/login</code> until an operator runs
+          <code>forum-admin user operator-secret {{ subject.username }}</code>.
+        {% endif %}
+      </p>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ----- Active bans / mutes ----- #}
+  <section class="post">
+    <div class="post-content">
+      <h2>Moderation status</h2>
+      {% if active_bans.len() == 0 %}
+        <p class="post-body muted">No active ban or mute.</p>
+      {% else %}
+        <table class="audit-table moderation-status-table">
+          <thead>
+            <tr>
+              <th>kind</th>
+              <th>reason</th>
+              <th>applied</th>
+              <th>expires</th>
+              <th>by</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ban in active_bans %}
+              <tr>
+                <td>{% if ban.is_mute == 1 %}mute{% else %}ban{% endif %}</td>
+                <td>{{ ban.reason }}</td>
+                <td><code>{{ ban.created_at }}</code></td>
+                <td>
+                  {% match ban.expires_at %}
+                  {% when Some with (ts) %}
+                    <code>{{ ts }}</code>
+                  {% when None %}
+                    <em>permanent</em>
+                  {% endmatch %}
+                </td>
+                <td><code>{{ ban.by_label }}</code></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </div>
+  </section>
+
+  {# ----- Ban appeals ----- #}
+  <section class="post">
+    <div class="post-content">
+      <h2>Ban appeals</h2>
+      {% if appeals.len() == 0 %}
+        <p class="post-body muted">No appeals on record.</p>
+      {% else %}
+        <p class="post-body muted">
+          Submissions from this user via the <code>/banned</code>
+          page.  Status transitions (acknowledged / accepted /
+          rejected) currently happen out-of-band; the column reflects
+          whatever the most recent CLI or DB-side update wrote.
+        </p>
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>id</th>
+              <th>ban</th>
+              <th>status</th>
+              <th>submitted</th>
+              <th>reviewed</th>
+              <th>subject</th>
+              <th>message</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for appeal in appeals %}
+              <tr>
+                <td><code>#{{ appeal.id }}</code></td>
+                <td><code>#{{ appeal.ban_id }}</code></td>
+                <td>{{ appeal.status }}</td>
+                <td><code>{{ appeal.created_at }}</code></td>
+                <td>
+                  {% match appeal.reviewed_at %}
+                  {% when Some with (ts) %}
+                    <code>{{ ts }}</code>
+                  {% when None %}
+                    <em>—</em>
+                  {% endmatch %}
+                </td>
+                <td>{{ appeal.subject }}</td>
+                <td>{{ appeal.message }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </div>
+  </section>
+
+  {# ----- Action buttons ----- #}
+  <section class="post is-pinned">
+    <div class="post-content">
+      <h2>Operator actions</h2>
+      <p class="post-body muted">
+        Each link below opens a step-up confirmation page that requires
+        you to confirm your identity before the action runs.
+      </p>
+      <div class="operator-actions">
+        {% match current_user %}
+        {% when Some with (operator) %}
+        {% if operator.role == "admin" || (operator.role == "moderator" && subject.role != "admin" && subject.role != "moderator") %}
+        <p>
+          {% if has_active_ban %}
+          <a href="/admin/confirm?action=unban-user&amp;target_id={{ subject.id }}&amp;return_to=/admin/users/{{ subject.id }}">
+            [ Unban user ]
+          </a>
+          &mdash; restores login for active bans.
+          {% else %}
+          <a href="/admin/confirm?action=ban-user&amp;target_id={{ subject.id }}&amp;return_to=/admin/users/{{ subject.id }}">
+            [ Ban user ]
+          </a>
+          &mdash; blocks login, drops every active session.
+          {% endif %}
+        </p>
+        <p>
+          {% if has_active_mute %}
+          <a href="/admin/confirm?action=unmute-user&amp;target_id={{ subject.id }}&amp;return_to=/admin/users/{{ subject.id }}">
+            [ Unmute user ]
+          </a>
+          &mdash; restores posting for active mutes.
+          {% else %}
+          <a href="/admin/confirm?action=mute-user&amp;target_id={{ subject.id }}&amp;return_to=/admin/users/{{ subject.id }}">
+            [ Mute user ]
+          </a>
+          &mdash; lets them log in but blocks new posts.
+          {% endif %}
+        </p>
+        {% endif %}
+        {% if operator.role == "admin" %}
+        <p>
+          <a href="/admin/confirm?action=revoke-sessions&amp;target_id={{ subject.id }}&amp;return_to=/admin/users/{{ subject.id }}">
+            [ Revoke all sessions ]
+          </a>
+          &mdash; drops every active login token.
+        </p>
+        {% endif %}
+        {% when None %}
+        {% endmatch %}
+      </div>
+      <p class="post-body muted">
+        Role changes, password resets, TOTP resets, and staff-secret
+        rotation only run from the CLI.
+      </p>
+    </div>
+  </section>
+</article>
+{% endblock %}

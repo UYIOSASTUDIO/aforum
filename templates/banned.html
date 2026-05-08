@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account suspended · SAMIZDAT</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div class="page">
+
+    <!-- Stripped-down header.  No navigation back into the board —
+         the user is isolated to this page until the ban lifts.   -->
+    <header class="site-header">
+      <span class="site-mark">[ SAMIZDAT ]</span>
+      <nav class="site-nav">
+        <form method="post" action="/logout">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="nav-link-btn" type="submit" aria-label="Log out" title="Log out">[ Logout ]</button>
+        </form>
+      </nav>
+    </header>
+
+    <main>
+      <article class="thread thread-view">
+        <header class="thread-head">
+          <div class="thread-head-main">
+            <p class="crumb"><a href="/">board</a> / <a href="/account">account</a> / <a href="/banned">suspended</a></p>
+            <h1>Your account is suspended</h1>
+            <p class="meta">
+              You can no longer read or post on the board while this
+              suspension is in effect.  Logging in is allowed only so
+              this page can show you the details below.
+            </p>
+          </div>
+        </header>
+
+        {% match notice %}
+        {% when Some with (message) %}
+          <p class="alert alert-ok">{{ message }}</p>
+        {% when None %}
+        {% endmatch %}
+
+        {% match error %}
+        {% when Some with (message) %}
+          <p class="alert">{{ message }}</p>
+        {% when None %}
+        {% endmatch %}
+
+        <section class="post is-pinned">
+          <div class="post-content">
+            <h2>Suspension details</h2>
+            <p class="post-body">
+              {% if reason.is_empty() %}
+                Reason: <em>not recorded</em>
+              {% else %}
+                Reason: {{ reason }}
+              {% endif %}
+              <br>
+              {% match expires_at %}
+              {% when Some with (ts) %}
+                Lifts at: <code>{{ ts }}</code> UTC
+              {% when None %}
+                Duration: <strong>permanent</strong> until lifted by an operator
+              {% endmatch %}
+              <br>
+              {% if !banned_by_label.is_empty() %}
+                Issued by: <code>{{ banned_by_label }}</code><br>
+              {% endif %}
+              Issued at: <code>{{ created_at }}</code> UTC
+            </p>
+          </div>
+        </section>
+
+        {# ----- Existing appeal status (if any) ------------------ #}
+        {% match latest_appeal %}
+        {% when Some with (appeal) %}
+          <section class="post">
+            <div class="post-content">
+              <h2>Your appeal</h2>
+              <p class="post-body">
+                Status:
+                {% if appeal.status == "pending" %}
+                  <strong>pending review</strong>
+                {% else if appeal.status == "acknowledged" %}
+                  <strong>acknowledged by an operator</strong>
+                {% else if appeal.status == "accepted" %}
+                  <strong>accepted</strong> &mdash; if your account is still
+                  restricted, the operator has not finished closing the
+                  ban yet.  Try logging in again later.
+                {% else if appeal.status == "rejected" %}
+                  <strong>rejected</strong>
+                {% else %}
+                  <strong>{{ appeal.status }}</strong>
+                {% endif %}
+                <br>
+                Submitted at: <code>{{ appeal.created_at }}</code> UTC
+                {% match appeal.reviewed_at %}
+                {% when Some with (ts) %}
+                  <br>Reviewed at: <code>{{ ts }}</code> UTC
+                {% when None %}
+                {% endmatch %}
+              </p>
+              <p class="post-body">
+                <strong>Subject:</strong> {{ appeal.subject }}
+              </p>
+              <p class="post-body">
+                <strong>Message:</strong><br>
+                {{ appeal.message }}
+              </p>
+            </div>
+          </section>
+        {% when None %}
+        {% endmatch %}
+
+        {# ----- Appeal submission form / locked-out notice ------- #}
+        <section class="post">
+          <div class="post-content">
+            <h2>Appeal this suspension</h2>
+            {% if can_submit_appeal %}
+              <p class="post-body">
+                If you believe this suspension was issued in error, you
+                can send a single appeal to the operators using the form
+                below.  Reference the issuer label and timestamp shown
+                above so the request can be matched against the audit
+                log.  Only one open appeal may exist at a time.
+              </p>
+              <form class="form-card" method="post" action="/banned/appeal">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label>
+                  Subject
+                  <input
+                    type="text"
+                    name="subject"
+                    maxlength="{{ subject_max }}"
+                    required
+                    autocomplete="off"
+                    value="{{ appeal_subject }}">
+                </label>
+                <label>
+                  Message
+                  <textarea
+                    name="message"
+                    maxlength="{{ message_max }}"
+                    rows="8"
+                    required>{{ appeal_message }}</textarea>
+                </label>
+                <p class="post-body">
+                  <small>
+                    Maximum {{ subject_max }} characters in the subject and
+                    {{ message_max }} characters in the message.  Plain text
+                    only &mdash; no formatting, attachments, or links.
+                  </small>
+                </p>
+                <button class="button" type="submit">[ Send appeal ]</button>
+              </form>
+            {% else %}
+              <p class="post-body">
+                {% match appeal_block_reason %}
+                {% when Some with (reason) %}
+                  {{ reason }}
+                {% when None %}
+                  An appeal cannot be submitted at this time.
+                {% endmatch %}
+              </p>
+            {% endif %}
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <footer class="bottom">
+      <span class="b-context">board / account / suspended</span>
+      <div class="b-meta">
+        <span class="b-user">{{ username }}<span class="role"> / suspended</span></span>
+        <span class="b-divider" aria-hidden="true"></span>
+        <span class="b-status">
+          <span>access restricted</span>
+          <span class="status-dot status-dot--warn" aria-hidden="true"></span>
+        </span>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>

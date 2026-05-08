@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SAMIZDAT{% endblock %}</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <noscript><link rel="stylesheet" href="/assets/no-js.css"></noscript>
+</head>
+<body>
+  <section class="js-required-warning" role="alert" aria-labelledby="js-required-title">
+    <div class="js-required-warning-inner">
+      <p class="crumb"><a href="/">board</a> / javascript check</p>
+      <h1 id="js-required-title">JavaScript must be disabled</h1>
+      <p>
+        This board is only available when JavaScript is disabled in your browser. The site itself is built to work completely without JavaScript.
+      </p>
+      <p>
+        In Tor Browser, open Settings, go to Privacy &amp; Security, set Security Level to Safest, then reload this page.
+      </p>
+      <p>
+        Access to registration, login, boards, and all board pages remains blocked until browser JavaScript is disabled.
+      </p>
+    </div>
+  </section>
+
+  <div class="page js-gate-content">
+
+    <!-- SITE HEADER -->
+    <header class="site-header">
+      <a class="site-mark" href="/">[ SAMIZDAT ]</a>
+      <nav class="site-nav">
+        <a href="/boards">[ Boards ]</a>
+        <a href="/broadcast">[ Broadcast ]</a>
+        <a href="/manual">[ Manual ]</a>
+        {% match current_user %}
+        {% when Some with (user) %}
+          <a href="/account">[ Account ]</a>
+          {% if user.role == "admin" || user.role == "moderator" %}
+            <a href="/admin/users">[ Users ]</a>
+          {% endif %}
+          {% if user.role == "admin" %}
+            <a href="/admin/boards">[ Board Admin ]</a>
+            <a href="/admin/audit">[ Audit ]</a>
+          {% endif %}
+          <form method="post" action="/logout">
+            <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+            <button class="nav-link-btn" type="submit" aria-label="Log out" title="Log out">[ Logout ]</button>
+          </form>
+        {% when None %}
+          <a href="/login">[ Login ]</a>
+          <a href="/register">[ Register ]</a>
+        {% endmatch %}
+      </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- STATUS BAR (mirrors the header structurally) -->
+    <footer class="bottom">
+      <span class="b-context">
+        {% block footer_context %}<a href="/">board</a>{% endblock %}
+      </span>
+      <div class="b-meta">
+        <span class="b-user">
+          {% match current_user %}
+          {% when Some with (user) %}
+            {{ user.username }}{% if !user.role_label().is_empty() %}<span class="role"> / {{ user.role_label() }}</span>{% endif %}
+          {% when None %}
+            anonymous<span class="role"> / not signed in</span>
+          {% endmatch %}
+        </span>
+        <span class="b-divider" aria-hidden="true"></span>
+        <span class="b-status">
+          {% block footer_status %}
+            <span>board online</span>
+            <span class="status-dot status-dot--ok" aria-hidden="true"></span>
+          {% endblock %}
+        </span>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>

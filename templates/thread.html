@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+
+{% block title %}{{ thread.title }} · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span><a href="/boards">boards</a><span class="sep">/</span><a href="/categories/{{ thread.category_slug }}">{{ thread.category_name }}</a><span class="sep">/</span><a href="/threads/{{ thread.id }}/{{ thread.slug }}">{{ thread.title }}</a>{% endblock %}
+
+{% block content %}
+{# ============================================================
+   THREAD VIEW (redesigned)
+
+   - top header: title + meta on the left, action toolbar on
+     the right.  Toolbar = [+ Post] (open reply panel) and the
+     OP/admin-only [ Delete ] action.  Lock + thread-pin were
+     removed; pinning is now per-post only.
+   - newest reply on top by default; toggle to "oldest first"
+     via a URL parameter (no JS required).
+   - OP can pin individual posts (incl. their own first post)
+     so they stay above the regular reply stream — capped at
+     10 pinned posts per thread, enforced server-side.
+   - reply form lives inside a `:target`-driven slide-up panel
+     fixed to the bottom of the viewport — clicking the [+ Post]
+     button opens it via the URL fragment.
+   - one combined upload field accepts multiple files (images +
+     other), max 500 KB total per post.
+   The article carries `.thread-view` so the redesigned styles
+   don't leak into other pages that share the older `.thread`
+   skeleton.
+   ============================================================ #}
+<article class="thread thread-view" id="thread-top">
+
+  {# ===== thread head + action toolbar ===== #}
+  <header class="thread-head">
+    <div class="thread-head-main">
+      <p class="crumb"><a href="/">board</a> / <a href="/boards">boards</a> / <a href="/categories/{{ thread.category_slug }}">{{ thread.category_name }}</a> / <a href="/threads/{{ thread.id }}/{{ thread.slug }}">{{ thread.title }}</a></p>
+      <h1>{{ thread.title }}</h1>
+      <p class="meta">Started by {{ thread.author }}{% if !thread.author_role.is_empty() %} [{{ thread.author_role }}]{% endif %} · {{ thread.created_at }}</p>
+    </div>
+
+    <div class="thread-head-actions">
+      {% match current_user %}
+      {% when Some with (user) %}
+        <a class="thread-action" href="/threads/{{ thread.id }}/{{ thread.slug }}{% if sort == "oldest" %}?sort=oldest{% endif %}">[ Check for new posts ]</a>
+        {% if reply_closed %}
+          <span class="thread-action primary disabled">[ Closed ]</span>
+        {% else %}
+          <a class="thread-action primary" href="#reply">[ + Post ]</a>
+        {% endif %}
+        {% if user.role == "admin" || user.id == thread.author_id %}
+          <form method="post" action="/threads/{{ thread.id }}/delete">
+            <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+            <button class="thread-action" type="submit">[ Delete ]</button>
+          </form>
+        {% endif %}
+      {% when None %}
+        <a class="thread-action primary" href="/login">[ Log in to post ]</a>
+      {% endmatch %}
+    </div>
+  </header>
+
+  {# ===== sort / count strip ===== #}
+  <div class="thread-sort">
+    <span class="muted">{{ post_count }} post{% if post_count != 1 %}s{% endif %}</span>
+    {% if thread.bump_locked == 1 %}
+      <span class="muted">bump limit reached</span>
+    {% endif %}
+    {% if reply_closed %}
+      <span class="muted">reply limit reached</span>
+    {% endif %}
+    <span class="thread-sort-spacer" aria-hidden="true"></span>
+    <a href="{{ toggle_sort_href }}" class="thread-sort-link">[ {{ toggle_sort_label }} ]</a>
+  </div>
+
+  {% match notice %}
+  {% when Some with (msg) %}
+    <div class="alert">{{ msg }}</div>
+  {% when None %}
+  {% endmatch %}
+
+  {# ============================================================
+     POST RENDERING ORDER
+       1. OP body — at the top when pinned, OR when sort is
+          "oldest first" (it's the chronological first post).
+       2. Pinned reply posts (most recently pinned first).
+       3. Regular reply posts in active sort order.
+       4. OP body — at the bottom when not pinned AND sort is
+          "newest first".
+     ============================================================ #}
+
+  {% if thread.is_body_pinned == 1 || sort == "oldest" %}
+    <section class="post{% if thread.is_body_pinned == 1 %} is-pinned{% endif %}">
+      <aside>
+        <strong>{{ thread.author }}{% if !thread.author_role.is_empty() %} <span class="role-index">[{{ thread.author_role }}]</span>{% endif %}</strong>
+        <span class="muted">{{ thread.created_at }}</span>
+        <div class="post-side-actions">
+          {% match current_user %}
+          {% when Some with (user) %}
+            {% if user.role == "admin" || user.id == thread.author_id %}
+              <form method="post" action="/threads/{{ thread.id }}/op-pin">
+                <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+                <button class="post-action" type="submit">{% if thread.is_body_pinned == 1 %}[ Unpin ]{% else %}[ Pin ]{% endif %}</button>
+              </form>
+            {% endif %}
+            {% if user.id == thread.author_id %}
+              <a class="post-action" href="#edit-thread-op">[ Edit ]</a>
+            {% endif %}
+          {% when None %}
+          {% endmatch %}
+          <span class="post-op-tag">[OP]</span>
+        </div>
+      </aside>
+      <div class="post-content">
+        {% if thread.is_body_pinned == 1 %}<span class="post-pinned-label">[ Pinned by OP ]</span>{% endif %}
+        {% for img in op_images %}
+          <a class="post-image-float" href="{{ img.path }}" target="_blank" rel="noopener"><img src="{{ img.path }}" alt=""></a>
+        {% endfor %}
+        <div class="post-body">{{ thread.body|safe }}</div>
+      </div>
+    </section>
+    {% match current_user %}
+    {% when Some with (user) %}
+      {% if user.id == thread.author_id %}
+        <section class="reply-panel" id="edit-thread-op" aria-label="Edit post">
+          <div class="reply-panel-inner">
+            <header class="reply-panel-head">
+              <strong>Edit post</strong>
+              <a class="reply-close" href="#thread-top">[ X close ]</a>
+            </header>
+            <form class="reply-form reply-form-panel" method="post" action="/threads/{{ thread.id }}/edit">
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+              <input type="hidden" name="return_to" value="/threads/{{ thread.id }}/{{ thread.slug }}{% if sort == "oldest" %}?sort=oldest{% endif %}">
+              <textarea class="reply-body" name="body" maxlength="8000">{{ thread.raw_body }}</textarea>
+              <div class="reply-form-meta">
+                <button class="reply-submit" type="submit">[ Save ]</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      {% endif %}
+    {% when None %}
+    {% endmatch %}
+  {% endif %}
+
+  {% for reply in pinned_replies %}
+    <section class="post is-pinned" id="post-{{ reply.id }}">
+      <aside>
+        <strong>{{ reply.author }}{% if !reply.author_role.is_empty() %} <span class="role-index">[{{ reply.author_role }}]</span>{% endif %}</strong>
+        <span class="muted">{{ reply.created_at }}</span>
+        {% match current_user %}
+        {% when Some with (user) %}
+          {% if user.role == "admin" || user.id == thread.author_id %}
+            <div class="post-side-actions">
+              <form method="post" action="/threads/{{ thread.id }}/posts/{{ reply.id }}/pin">
+                <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+                <button class="post-action" type="submit">[ Unpin ]</button>
+              </form>
+              {% if user.id == reply.author_id %}
+                <a class="post-action" href="#edit-post-{{ reply.id }}">[ Edit ]</a>
+              {% endif %}
+            </div>
+          {% else %}
+            {% if user.id == reply.author_id %}
+              <div class="post-side-actions">
+                <a class="post-action" href="#edit-post-{{ reply.id }}">[ Edit ]</a>
+              </div>
+            {% endif %}
+          {% endif %}
+        {% when None %}
+        {% endmatch %}
+      </aside>
+      <div class="post-content">
+        <span class="post-pinned-label">[ Pinned by OP ]</span>
+        {% for img in reply.images %}
+          <a class="post-image-float" href="{{ img.path }}" target="_blank" rel="noopener"><img src="{{ img.path }}" alt=""></a>
+        {% endfor %}
+        <div class="post-body">{{ reply.body|safe }}</div>
+        {% if reply.files.len() > 0 %}
+          <div class="post-attachments">
+            <span class="post-attachments-label">Attachment{% if reply.files.len() != 1 %}s{% endif %}</span>
+            {% for f in reply.files %}
+              <a class="post-attachment" href="{{ f.path }}" target="_blank" rel="noopener" title="sha256: {{ f.hash_full }}">{{ f.name }}</a>
+              <span class="post-attachment-meta">{{ f.size_human }} · sha256: {{ f.hash_short }}…</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </section>
+    {% match current_user %}
+    {% when Some with (user) %}
+      {% if user.id == reply.author_id %}
+        <section class="reply-panel" id="edit-post-{{ reply.id }}" aria-label="Edit post">
+          <div class="reply-panel-inner">
+            <header class="reply-panel-head">
+              <strong>Edit post</strong>
+              <a class="reply-close" href="#post-{{ reply.id }}">[ X close ]</a>
+            </header>
+            <form class="reply-form reply-form-panel" method="post" action="/posts/{{ reply.id }}/edit">
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+              <input type="hidden" name="return_to" value="/threads/{{ thread.id }}/{{ thread.slug }}{% if sort == "oldest" %}?sort=oldest{% endif %}#post-{{ reply.id }}">
+              <textarea class="reply-body" name="body" maxlength="5000">{{ reply.raw_body }}</textarea>
+              <div class="reply-form-meta">
+                <button class="reply-submit" type="submit">[ Save ]</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      {% endif %}
+    {% when None %}
+    {% endmatch %}
+  {% endfor %}
+
+  {% for reply in regular_replies %}
+    <section class="post" id="post-{{ reply.id }}">
+      <aside>
+        <strong>{{ reply.author }}{% if !reply.author_role.is_empty() %} <span class="role-index">[{{ reply.author_role }}]</span>{% endif %}</strong>
+        <span class="muted">{{ reply.created_at }}</span>
+        {% match current_user %}
+        {% when Some with (user) %}
+          {% if user.role == "admin" || user.id == thread.author_id %}
+            <div class="post-side-actions">
+              <form method="post" action="/threads/{{ thread.id }}/posts/{{ reply.id }}/pin">
+                <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+                <button class="post-action" type="submit">[ Pin ]</button>
+              </form>
+              {% if user.id == reply.author_id %}
+                <a class="post-action" href="#edit-post-{{ reply.id }}">[ Edit ]</a>
+              {% endif %}
+            </div>
+          {% else %}
+            {% if user.id == reply.author_id %}
+              <div class="post-side-actions">
+                <a class="post-action" href="#edit-post-{{ reply.id }}">[ Edit ]</a>
+              </div>
+            {% endif %}
+          {% endif %}
+        {% when None %}
+        {% endmatch %}
+      </aside>
+      <div class="post-content">
+        {% for img in reply.images %}
+          <a class="post-image-float" href="{{ img.path }}" target="_blank" rel="noopener"><img src="{{ img.path }}" alt=""></a>
+        {% endfor %}
+        <div class="post-body">{{ reply.body|safe }}</div>
+        {% if reply.files.len() > 0 %}
+          <div class="post-attachments">
+            <span class="post-attachments-label">Attachment{% if reply.files.len() != 1 %}s{% endif %}</span>
+            {% for f in reply.files %}
+              <a class="post-attachment" href="{{ f.path }}" target="_blank" rel="noopener" title="sha256: {{ f.hash_full }}">{{ f.name }}</a>
+              <span class="post-attachment-meta">{{ f.size_human }} · sha256: {{ f.hash_short }}…</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </section>
+    {% match current_user %}
+    {% when Some with (user) %}
+      {% if user.id == reply.author_id %}
+        <section class="reply-panel" id="edit-post-{{ reply.id }}" aria-label="Edit post">
+          <div class="reply-panel-inner">
+            <header class="reply-panel-head">
+              <strong>Edit post</strong>
+              <a class="reply-close" href="#post-{{ reply.id }}">[ X close ]</a>
+            </header>
+            <form class="reply-form reply-form-panel" method="post" action="/posts/{{ reply.id }}/edit">
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+              <input type="hidden" name="return_to" value="/threads/{{ thread.id }}/{{ thread.slug }}{% if sort == "oldest" %}?sort=oldest{% endif %}#post-{{ reply.id }}">
+              <textarea class="reply-body" name="body" maxlength="5000">{{ reply.raw_body }}</textarea>
+              <div class="reply-form-meta">
+                <button class="reply-submit" type="submit">[ Save ]</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      {% endif %}
+    {% when None %}
+    {% endmatch %}
+  {% endfor %}
+
+  {% if thread.is_body_pinned == 0 && sort == "newest" %}
+    <section class="post">
+      <aside>
+        <strong>{{ thread.author }}{% if !thread.author_role.is_empty() %} <span class="role-index">[{{ thread.author_role }}]</span>{% endif %}</strong>
+        <span class="muted">{{ thread.created_at }}</span>
+        <div class="post-side-actions">
+          {% match current_user %}
+          {% when Some with (user) %}
+            {% if user.role == "admin" || user.id == thread.author_id %}
+              <form method="post" action="/threads/{{ thread.id }}/op-pin">
+                <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+                <button class="post-action" type="submit">[ Pin ]</button>
+              </form>
+            {% endif %}
+            {% if user.id == thread.author_id %}
+              <a class="post-action" href="#edit-thread-op-bottom">[ Edit ]</a>
+            {% endif %}
+          {% when None %}
+          {% endmatch %}
+          <span class="post-op-tag">[OP]</span>
+        </div>
+      </aside>
+      <div class="post-content">
+        {% for img in op_images %}
+          <a class="post-image-float" href="{{ img.path }}" target="_blank" rel="noopener"><img src="{{ img.path }}" alt=""></a>
+        {% endfor %}
+        <div class="post-body">{{ thread.body|safe }}</div>
+      </div>
+    </section>
+    {% match current_user %}
+    {% when Some with (user) %}
+      {% if user.id == thread.author_id %}
+        <section class="reply-panel" id="edit-thread-op-bottom" aria-label="Edit post">
+          <div class="reply-panel-inner">
+            <header class="reply-panel-head">
+              <strong>Edit post</strong>
+              <a class="reply-close" href="#thread-top">[ X close ]</a>
+            </header>
+            <form class="reply-form reply-form-panel" method="post" action="/threads/{{ thread.id }}/edit">
+              <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+              <input type="hidden" name="return_to" value="/threads/{{ thread.id }}/{{ thread.slug }}{% if sort == "oldest" %}?sort=oldest{% endif %}">
+              <textarea class="reply-body" name="body" maxlength="8000">{{ thread.raw_body }}</textarea>
+              <div class="reply-form-meta">
+                <button class="reply-submit" type="submit">[ Save ]</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      {% endif %}
+    {% when None %}
+    {% endmatch %}
+  {% endif %}
+
+  {% match current_user %}
+  {% when Some with (user) %}
+    {# ============================================================
+       REPLY PANEL (slide-up, no JS).
+       The panel is fixed to the bottom of the viewport.  CSS hides
+       it by default and reveals it when the URL fragment is
+       `#reply` via `:target`.
+       ============================================================ #}
+    {% if reply_closed %}
+      <p class="empty">This thread is closed for new replies.</p>
+    {% else %}
+      <section class="reply-panel" id="reply" aria-label="Reply">
+        <div class="reply-panel-inner">
+          <header class="reply-panel-head">
+            <strong>New post</strong>
+            <a class="reply-close" href="#thread-top">[ X close ]</a>
+          </header>
+          <form class="reply-form reply-form-panel" method="post" action="/threads/{{ thread.id }}/replies" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+            <input type="hidden" name="form_ts" value="{{ form_ts }}">
+            <label class="hp-field" aria-hidden="true">
+              Website (leave empty)
+              <input name="website" type="text" tabindex="-1" autocomplete="off">
+            </label>
+            <textarea class="reply-body" name="body" placeholder="Write your reply…" minlength="0" maxlength="5000"></textarea>
+            <div class="reply-form-meta">
+              <label class="reply-attach">
+                <span>Image attachments — PNG, JPEG, GIF or WebP, ≤500&nbsp;KB total</span>
+                <input name="attachments" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp">
+              </label>
+              <label class="reply-sage">
+                <input type="checkbox" name="email" value="sage">
+                <span>Sage</span>
+              </label>
+              <button class="reply-submit" type="submit">[ Post Reply ]</button>
+            </div>
+            <p class="reply-hint muted">
+              Markdown supported: <code>**bold**</code>, <code>*italic*</code>,
+              <code>`code`</code>, fenced blocks, lists, blockquotes,
+              <code>&lt;https://example.onion&gt;</code> for links.
+              Up to 5 images, 500&nbsp;KB combined — only PNG, JPEG, GIF and WebP are accepted.
+            </p>
+          </form>
+        </div>
+      </section>
+    {% endif %}
+  {% when None %}
+    <p class="empty"><a href="/login">Log in</a> to reply.</p>
+  {% endmatch %}
+</article>
+{% endblock %}

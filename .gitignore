@@ -1,0 +1,5 @@
+/target/
+/forum.db
+/forum.db-*
+/uploads/
+/.env

@@ -1,0 +1,3384 @@
+/* ============================================================
+   rust-forum/static/style.css
+   Visual language mirrored 1:1 from the clearweb site
+   (white bg, black ink, 1px black borders, hover invert,
+   JetBrains Mono / monospace, bracketed nav, ANONYMOUS badge).
+
+   Designed for hidden-service hosting — no external font is
+   loaded (a Google-Fonts request would deanonymize visitors).
+   The font stack falls back through whichever monospace the
+   user already has installed.
+   ============================================================ */
+
+/* ===== Reset & base ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  background: #fff;
+  color: #000;
+  font-family: "JetBrains Mono", "Classic Console Neue", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  padding: 0 2px;
+  margin: 0 -2px;
+}
+
+a:hover {
+  text-decoration: none;
+  background-color: #000;
+  color: #fff;
+}
+
+/* ===== Layout shell ===== */
+.page {
+  padding: 15px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.js-gate-content {
+  display: none !important;
+}
+
+.js-required-warning {
+  display: block;
+  min-height: 100vh;
+  padding: 15px;
+}
+
+.js-required-warning-inner {
+  max-width: 560px;
+}
+
+.js-required-warning h1 {
+  font-size: 18px;
+  line-height: 1.25;
+  margin: 12px 0 18px;
+}
+
+.js-required-warning p {
+  margin: 0 0 14px;
+  max-width: 480px;
+}
+
+/* ===== Column variables (clearweb thread-list page) =====
+   The aside column is 1.5× the original clearweb width (220 → 330).
+   .top, .body and .aside all reference --col-aside, so the column
+   header above the list, the body grid and the side panel scale
+   together — no per-section adjustment needed. */
+:root {
+  --col-aside: 330px;
+  --col-art:   56px;
+  --col-name:  minmax(160px, 1fr);
+  --col-sizes: 220px;
+  --col-mat:   minmax(220px, 1.2fr);
+  --col-mark:  24px;
+  --col-eur:   70px;
+  --row-gap:   16px;
+}
+
+/* ===== SITE HEADER (top banner) ===== */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.site-mark {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-decoration: none;
+  padding: 0 1px;
+  margin: 0 -1px;
+}
+
+.site-mark:hover {
+  text-decoration: none;
+  color: white;
+  background-color: black;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.site-nav a {
+  color: inherit;
+  text-decoration: none;
+  padding: 0 1px;
+  margin: 0 -1px;
+}
+
+.site-nav a:hover {
+  background-color: black;
+  color: white;
+}
+
+.site-nav form {
+  margin: 0;
+  display: inline-flex;
+}
+
+/* a "link-style" button used inside the nav (logout) so it
+   matches the bracketed navigation links visually */
+.nav-link-btn {
+  background: none;
+  border: none;
+  padding: 0 1px;
+  margin: 0 -1px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+  min-height: 0;
+  text-decoration: none;
+}
+
+.nav-link-btn:hover {
+  background-color: black;
+  color: white;
+}
+
+/* user identity chip in the top nav */
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #000;
+  padding: 3px 9px;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: lowercase;
+}
+
+/* ===== Headings ===== */
+h1, h2, h3 {
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: 13px;
+  margin-bottom: 0;
+}
+
+h2 {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+}
+
+h3 {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 500;
+}
+
+.lede {
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 60ch;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.crumb {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 500;
+}
+
+.muted,
+.meta {
+  opacity: 0.6;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.empty {
+  padding: 12px 4px;
+  opacity: 0.6;
+  font-size: 12px;
+}
+
+/* ===== Page intro split (header row above main content) ===== */
+.split {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 1px solid #000;
+  padding-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.split-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* ===== Board grid (categories on the index) ===== */
+.board-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #000;
+}
+
+.board-card {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.22fr) minmax(220px, 1fr) 120px;
+  column-gap: 16px;
+  align-items: center;
+  padding: 8px 0;
+  transition: background 80ms linear, color 80ms linear;
+  text-decoration: none;
+}
+
+.board-card + .board-card {
+  border-top: 1px solid #000;
+}
+
+.board-card:hover {
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+}
+
+.board-name {
+  font-weight: 500;
+  text-transform: lowercase;
+}
+
+.board-description {
+  font-size: 12px;
+}
+
+.board-card .meta {
+  text-align: right;
+  font-size: 12px;
+}
+
+/* ===== Panels ===== */
+.panel {
+  border: 1px solid #000;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid #000;
+}
+
+.panel-heading h2 {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+/* ===== Recent threads list (homepage) ===== */
+.thread-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.thread-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(260px, 0.9fr);
+  column-gap: 16px;
+  padding: 6px 12px;
+  transition: background 80ms linear, color 80ms linear;
+  text-decoration: none;
+}
+
+.thread-row + .thread-row {
+  border-top: 1px solid #000;
+}
+
+.thread-row:hover {
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+}
+
+.thread-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.thread-meta {
+  font-size: 12px;
+  text-align: right;
+  opacity: 0.85;
+}
+
+/* ===== Board index (category page split layout) =====
+   Two-row, two-column grid:
+     row 1 = "second header"  (board crumb | column labels)
+     row 2 = content          (description | thread list)
+   The 60px row-gap matches the requested spacing between the
+   second header and the content. */
+.board-index {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  column-gap: 16px;
+  row-gap: 40px;
+  align-items: start;
+
+  /* uniform typography across both columns: pure black, weight 500 */
+  font-weight: 500;
+  color: #000;
+}
+
+/* override the global "muted/opacity" treatments so every text
+   in the board-index renders pure black at weight 500 */
+.board-index .lede,
+.board-index .index-note,
+.board-index .meta,
+.board-index .muted,
+.board-index .empty,
+.board-index .catalog-id,
+.board-index .catalog-count,
+.board-index .catalog-header span,
+.board-index .catalog-row,
+.board-index .catalog-row span {
+  font-weight: 500;
+  color: #000;
+  opacity: 1;
+}
+
+/* hover-invert on catalog rows still applies (more specific
+   selector wins because :hover bumps specificity) */
+.board-index .catalog-row:hover,
+.board-index .catalog-row:hover span {
+  color: #fff;
+}
+
+/* second-header left cell — sits on the same baseline as the
+   .catalog-header column labels on the right */
+.board-index-crumb {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 500;
+  padding-bottom: 6px;
+}
+
+.board-index-crumb a {
+  color: inherit;
+}
+
+.board-index-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-content: start;
+}
+
+.index-note {
+  font-size: 12px;
+  opacity: 0.6;
+  line-height: 1.5;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ===== Thread catalog (category) ===== */
+.thread-catalog {
+  min-width: 0;
+}
+
+/* Column order: ID · Thread · Creator · Created · Active(dot) · Messages
+   No horizontal padding or negative margin: rows live flush
+   inside the .board-index right column, the page-level 15px
+   padding is the only edge-spacing definition. */
+.catalog-header,
+.catalog-row {
+  display: grid;
+  grid-template-columns:
+    60px                       /* ID */
+    minmax(220px, 1.4fr)       /* Thread title */
+    minmax(110px, 0.5fr)       /* Creator */
+    minmax(150px, 0.7fr)       /* Created */
+    50px                       /* Active dot */
+    80px;                      /* Messages count */
+  column-gap: 16px;
+}
+
+.catalog-header {
+  padding: 0px 6px 6px 6px;
+}
+
+.catalog-header span {
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+/* messages count: right-aligned + monospace digits */
+.catalog-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-row {
+  padding: 0 4px;
+  transition: background 80ms linear, color 80ms linear;
+  text-decoration: none;
+}
+
+.catalog-row:hover {
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+}
+
+.catalog-id {
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-weight: 500;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.catalog-empty {
+  padding-left: 4px;
+}
+
+.activity-dot-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.activity-dot {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.activity-dot.filled {
+  background: currentColor;
+}
+
+.activity-dot.outline {
+  background: transparent;
+}
+
+/* ===== Badges ===== */
+.badge {
+  display: inline-block;
+  border: 1px solid currentColor;
+  padding: 1px 5px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.badge.muted {
+  opacity: 0.55;
+}
+
+/* ===== Thread view ===== */
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.thread-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-bottom: 1px solid #000;
+  padding-bottom: 12px;
+}
+
+.thread-head-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.board-thread-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+  align-items: end;
+}
+
+.thread-head-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+main > .thread-head {
+  margin-bottom: 48px;
+}
+
+.thread-head .badge {
+  align-self: flex-start;
+}
+
+.post {
+  display: grid;
+  grid-template-columns: minmax(170px, max-content) minmax(0, 1fr);
+  column-gap: 16px;
+  padding: 12px;
+  border: 1px solid #000;
+}
+
+.post aside {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-right: 1px solid #000;
+  padding-right: 12px;
+  align-content: start;
+  font-size: 12px;
+}
+
+.post aside strong {
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: lowercase;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.role-index {
+  opacity: 0.55;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.post-body {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.post-image {
+  display: inline-block;
+  border: 1px solid #000;
+  margin-top: 10px;
+  max-width: min(420px, 100%);
+}
+
+.post-image img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
+/* ===== Forms ===== */
+.auth-shell,
+.form-shell {
+  display: flex;
+  justify-content: center;
+}
+
+.form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 430px;
+  border: 1px solid #000;
+  padding: 18px;
+  background: #fff;
+}
+
+.form-card-alt {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: none;
+}
+
+.form-card.wide {
+  max-width: 760px;
+}
+
+.form-card h1 {
+  letter-spacing: 0.18em;
+  margin-bottom: 4px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  font-weight: 500;
+}
+
+/* `input:not([type])` covers inputs whose type attribute was
+   omitted in the template — HTML defaults those to type="text",
+   but the attribute selectors above only match when the attribute
+   is explicitly set, so without this the auth/account "username"
+   and auth-form username inputs would fall back to the browser's
+   default look. */
+input:not([type]),
+input[type="text"],
+input[type="password"],
+input[type="url"],
+input[type="email"],
+input[type="number"],
+input[type="search"],
+select,
+textarea {
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #000;
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 0;
+  padding: 8px 10px;
+  width: 100%;
+  outline: none;
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 1;
+}
+
+.captcha-puzzle {
+  gap: 8px;
+}
+
+.captcha-help {
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.captcha-image-submit {
+  display: block;
+  width: 260px;
+  height: 110px;
+  border: 1px solid #000;
+  background: #fff;
+  padding: 0;
+  cursor: crosshair;
+}
+
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 32px;
+}
+
+.select-shell {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.select-shell::after {
+  content: "v";
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-52%);
+  font-size: 11px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+input[type="file"] {
+  font-family: inherit;
+  font-size: 12px;
+  border: 1px dashed #000;
+  background: #fff;
+  padding: 8px 10px;
+  width: 100%;
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 1;
+  cursor: pointer;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #000;
+  opacity: 0.35;
+}
+
+textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 1px solid #000;
+  outline-offset: 1px;
+}
+
+/* ===== Buttons =====
+   Default boxed button — 1px black border on white, hover-inverts
+   to white-on-black.  Matches the input/select border treatment so
+   forms read as a single visual family.  The link-style buttons
+   (.nav-link-btn, .thread-action, .post-action, .reply-submit,
+   .thread-sort-link, .reply-close) come later in this file and
+   neutralise these defaults to render as bracketed text links. */
+.button,
+button {
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #000;
+  background: #fff;
+  border: none;
+  padding: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  /* in flex/grid containers a button stretches to fill the
+     cross axis by default — we don't want that, the click
+     surface (and the hover background) should hug the text */
+  align-self: flex-start;
+  justify-self: start;
+}
+
+.button:hover,
+button:hover {
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+}
+
+.button.small,
+button.small {
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+button.icon-button,
+.icon-button {
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+button.danger {
+  background: repeating-linear-gradient(-45deg, #fff 0 6px, #f3f3f3 6px 12px);
+  border-color: #000;
+  color: #000;
+}
+
+button.danger:hover {
+  background: #000;
+  color: #fff;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ===== Reply forms ===== */
+.reply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid #000;
+  padding: 12px;
+}
+
+/* ===== Moderation ===== */
+.moderation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 1px solid #000;
+  padding: 10px;
+}
+
+.moderation form {
+  margin: 0;
+}
+
+/* ===== Alerts ===== */
+.alert {
+  border: 1px solid #000;
+  padding: 8px 12px;
+  font-size: 12px;
+  background: repeating-linear-gradient(-45deg, #fff 0 6px, #f3f3f3 6px 12px);
+}
+
+.maintenance-details {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  max-width: 620px;
+}
+
+.maintenance-line {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  column-gap: 12px;
+  margin: 0;
+}
+
+.maintenance-key {
+  opacity: 0.7;
+}
+
+/* ===== STATUS BAR =====
+   Mirrors the .site-header layout exactly (flex bar with
+   space-between), but with a black background and white text.
+   Pushed to the bottom of the page via margin-top: auto, so on
+   short pages it sits at the viewport bottom without forcing a
+   scroll. */
+.bottom {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+
+  background: #000;
+  color: #fff;
+  padding: 3px 6px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.bottom a {
+  color: inherit;
+}
+
+.bottom a:hover {
+  text-decoration: underline;
+}
+
+/* right-hand side group */
+.b-meta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+/* visible vertical divider between user/role and status */
+.b-divider {
+  display: inline-block;
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.b-context {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.b-context .sep {
+  opacity: 0.5;
+  margin: 0 6px;
+}
+
+.b-user {
+  text-transform: lowercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.b-user .role {
+  opacity: 0.7;
+}
+
+.b-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+/* ---- status dot (after the status text) ----
+   .status-dot--ok    : filled white circle  -> forum online
+   .status-dot--maint : outlined white ring  -> maintenance / updating
+   .status-dot--down  : white X              -> not working */
+.status-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+  background: #fff;
+}
+
+.status-dot--ok {
+  background: #fff;
+  border: 1px solid #fff;
+}
+
+.status-dot--maint {
+  background: transparent;
+  border: 1px solid #fff;
+}
+
+.status-dot--down {
+  background: transparent;
+  border: none;
+  width: 11px;
+  height: 11px;
+}
+
+.status-dot--down::before,
+.status-dot--down::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #fff;
+}
+
+.status-dot--down::before { transform: rotate(45deg); }
+.status-dot--down::after  { transform: rotate(-45deg); }
+
+/* =============================================================
+   CLEARWEB THREAD-LIST PAGE
+   1:1 port of the SAMIZDAT main page (list-site/index.html).
+   Used only by templates/category.html, wrapped in .cw-stack so
+   the .intro / .top / .body sections get the same 48px vertical
+   gap they would have as direct children of .page on the
+   clearweb side.
+   ============================================================= */
+
+/* outer flex stack inside <main> — reproduces .page gap */
+.cw-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  flex: 1;
+}
+
+/* ----- INTRO: heading + two 1/3-width paragraphs -----
+   3-column grid. Row 1 holds the board-name heading in the
+   first column. Row 2 holds the two paragraphs side-by-side
+   in columns 1 and 2 — both start at the same Y because
+   they live in the same grid row. Column 3 stays empty. */
+.intro {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-areas:
+    "head .  ."
+    "p1   p2 .";
+  column-gap: var(--row-gap);
+  row-gap: 6px;
+  align-items: start;
+}
+
+.intro-heading {
+  grid-area: head;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  margin: 0;
+}
+
+.intro .intro-text:nth-of-type(1) { grid-area: p1; }
+.intro .intro-text:nth-of-type(2) { grid-area: p2; }
+
+.intro-text {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.intro-text h4 {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.intro-text p {
+  margin-bottom: 10px;
+}
+
+.intro-text p:last-child {
+  margin-bottom: 0;
+}
+
+/* ----- TOP: column-labels strip ----- */
+.top {
+  display: grid;
+  grid-template-columns: var(--col-aside) 1fr;
+  column-gap: var(--row-gap);
+  align-items: start;
+}
+
+.top-logo {
+  letter-spacing: 0;
+}
+
+.top-cols {
+  display: grid;
+  grid-template-columns:
+    var(--col-art)
+    var(--col-name)
+    var(--col-sizes)
+    var(--col-mat)
+    var(--col-mark)
+    var(--col-eur);
+  column-gap: var(--row-gap);
+}
+
+.top-cols .c-eur {
+  text-align: right;
+}
+
+/* ----- Sortable column headers -----
+   Each column label is rendered as an <a> linking to the same
+   page with a different ?sort= query string. Hover and active
+   states invert so the current sort reads as selected. */
+.top-cols a {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-block;
+  justify-self: start;
+  padding: 0;
+  position: relative;
+  transition: background 80ms linear, color 80ms linear;
+  z-index: 0;
+}
+
+.top-cols a:hover,
+.top-cols a.is-active {
+  color: #fff;
+  text-decoration: none;
+}
+
+.top-cols a:hover::before,
+.top-cols a.is-active::before {
+  background: #000;
+  bottom: 0;
+  content: "";
+  left: -4px;
+  position: absolute;
+  right: -4px;
+  top: 0;
+  z-index: -1;
+}
+
+/* ----- Search bar (sits in the .top-logo slot) ----- */
+.search-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-form input[type="search"] {
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  padding: 4px 8px;
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+  width: 100%;
+  max-width: 280px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-form input[type="search"]:focus {
+  outline: 1px solid #000;
+  outline-offset: 1px;
+}
+
+.search-form input[type="search"]::placeholder {
+  color: #000;
+  opacity: 0.4;
+}
+
+/* ----- BODY: aside + list ----- */
+.body {
+  display: grid;
+  grid-template-columns: var(--col-aside) 1fr;
+  column-gap: var(--row-gap);
+  align-items: start;
+  flex: 1;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: var(--col-aside);
+}
+
+.aside .block h2 {
+  font-size: 13px;
+  font-weight: 400;
+  margin-bottom: 14px;
+}
+
+.aside .block h3 {
+  font-size: 13px;
+  font-weight: 400;
+  margin-bottom: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.aside .block p {
+  margin-bottom: 12px;
+}
+
+.aside .block p:last-child {
+  margin-bottom: 0;
+}
+
+.block-text,
+.block-text p {
+  hyphens: auto;
+  text-align: justify;
+  text-align-last: left;
+  text-justify: inter-word;
+}
+
+.aside .index dl {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  row-gap: 2px;
+  column-gap: 4px;
+}
+
+.aside .index dt,
+.aside .index dd {
+  font-weight: 400;
+}
+
+/* ----- LIST: flat stack of rows ----- */
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: grid;
+  grid-template-columns:
+    var(--col-art)
+    var(--col-name)
+    var(--col-sizes)
+    var(--col-mat)
+    var(--col-mark)
+    var(--col-eur);
+  column-gap: var(--row-gap);
+  padding: 0 4px;
+  margin: 0 -4px;
+  transition: background 80ms linear, color 80ms linear;
+  text-decoration: none;
+  color: inherit;
+}
+
+.row .eur  { text-align: right; }
+.row .mark { text-align: center; }
+
+/* Truncate any cell that exceeds its column width. min-width: 0
+   is required because grid items default to min-width: auto,
+   which prevents the text-overflow from kicking in. */
+.row > * {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* a.row:hover has specificity 1+10+1 = 12, which beats the
+   global a:hover (11) regardless of source order — guarantees
+   the underline never appears on a row, on any browser. */
+a.row,
+a.row:hover {
+  text-decoration: none;
+}
+
+.row:hover {
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+}
+
+/* ----- Sortable column headers (in .top-cols) ----- */
+.top-cols a {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-block;
+  justify-self: start;
+  padding: 0;
+  position: relative;
+  transition: background 80ms linear, color 80ms linear;
+  z-index: 0;
+}
+
+.top-cols a:hover,
+.top-cols a.active {
+  color: #fff;
+  text-decoration: none;
+}
+
+.top-cols a:hover::before,
+.top-cols a.active::before {
+  background: #000;
+  bottom: 0;
+  content: "";
+  left: -4px;
+  position: absolute;
+  right: -4px;
+  top: 0;
+  z-index: -1;
+}
+
+/* ----- Search bar (sits inside the aside) ----- */
+.aside .search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aside .search-row {
+  align-items: end;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.aside .search-input {
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #000;
+  border-radius: 0;
+  padding: 4px 0;
+  color: #000;
+  width: 100%;
+  outline: none;
+}
+
+.aside .search-input::placeholder {
+  color: #000;
+  opacity: 0.4;
+}
+
+.reset-button {
+  color: #000;
+  display: inline-block;
+  padding: 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.reset-button:hover {
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+}
+
+/* =============================================================
+   HOME PAGE
+
+   One short welcome block, followed by a 3-column overview:
+   left side column for boards and broadcasts, wide center column
+   for active threads, right side column for status and canary.
+   ============================================================= */
+
+.cw-stack.home {
+  gap: 30px;
+}
+
+.home-welcome {
+  max-width: 600px;
+}
+
+.home-welcome h1 {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  margin-bottom: 10px;
+}
+
+.home-welcome p {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.home-columns {
+  display: grid;
+  grid-template-columns:
+    minmax(170px, 0.78fr)
+    minmax(360px, 1.95fr)
+    minmax(130px, 0.52fr);
+  column-gap: 28px;
+  align-items: start;
+  min-width: 0;
+}
+
+.home-column {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+
+.home-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.home-panel h3 {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  margin: 0;
+}
+
+.home-panel .empty {
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.6;
+}
+
+.home-column-side:last-child {
+  align-items: stretch;
+  text-align: left;
+}
+
+.home-column-side:last-child .home-panel {
+  align-items: stretch;
+  width: 100%;
+}
+
+/* ----- Boards list ------------------------------------------- */
+.boards-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+}
+
+.boards-list li {
+  list-style: none;
+}
+
+.boards-list a {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: baseline;
+  padding: 1px 4px;
+  margin: 0 -4px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 80ms linear, color 80ms linear;
+}
+
+.boards-list a:hover {
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+}
+
+.boards-list .boards-bullet {
+  text-align: center;
+  line-height: 1;
+}
+
+.boards-list .boards-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boards-list .boards-count {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+  opacity: 0.55;
+}
+
+.boards-list a:hover .boards-count {
+  opacity: 1;
+}
+
+/* ----- Broadcast list ---------------------------------------- */
+.broadcast-list {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.broadcast-row {
+  display: grid;
+  gap: 2px;
+  padding: 2px 4px;
+  margin: 0 -4px;
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+  transition: background 80ms linear, color 80ms linear;
+}
+
+.broadcast-row:hover {
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+}
+
+.broadcast-title {
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.broadcast-date {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+.broadcast-preview {
+  font-size: 11px;
+  line-height: 1.45;
+  opacity: 0.82;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.broadcast-row:hover .broadcast-date,
+.broadcast-row:hover .broadcast-preview {
+  opacity: 1;
+}
+
+/* ----- Status + canary --------------------------------------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(4ch, max-content);
+  column-gap: 12px;
+  row-gap: 2px;
+  margin: 0;
+  font-size: 12px;
+  width: 100%;
+}
+
+.stat-grid dt {
+  opacity: 0.7;
+  text-align: left;
+}
+
+.stat-grid dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.canary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.canary-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.canary-key {
+  opacity: 0.7;
+}
+
+.canary-val {
+  font-variant-numeric: tabular-nums;
+}
+
+.canary-msg {
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.85;
+  hyphens: auto;
+  text-align: justify;
+  text-align-last: left;
+  text-justify: inter-word;
+}
+
+.canary-empty {
+  justify-content: flex-start;
+  opacity: 0.6;
+}
+
+/* ----- Active thread list ------------------------------------ */
+.mini-threads {
+  display: grid;
+  grid-template-columns:
+    auto
+    minmax(0, 0.82fr)
+    minmax(72px, 0.38fr)
+    11ch
+    minmax(7ch, auto);
+  column-gap: 10px;
+  min-width: 0;
+}
+
+.mini-threads .mt-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding: 0 4px;
+  margin: 0 -4px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 80ms linear, color 80ms linear;
+}
+
+.mini-threads .mt-row:hover {
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+}
+
+.mini-threads .mt-id,
+.mini-threads .mt-author,
+.mini-threads .mt-date,
+.mini-threads .mt-count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+.mini-threads .mt-row:hover .mt-id,
+.mini-threads .mt-row:hover .mt-author,
+.mini-threads .mt-row:hover .mt-date,
+.mini-threads .mt-row:hover .mt-count {
+  opacity: 1;
+}
+
+.mini-threads .mt-count {
+  text-align: right;
+}
+
+.mini-threads .mt-name,
+.mini-threads .mt-author,
+.mini-threads .mt-date,
+.mini-threads .mt-count {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-threads .empty {
+  grid-column: 1 / -1;
+  padding: 4px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+/* ----- Responsive: home page ----- */
+@media (max-width: 1100px) {
+  .home-columns {
+    grid-template-columns: minmax(190px, 0.78fr) minmax(0, 1.55fr);
+    row-gap: 30px;
+  }
+
+  .home-columns > .home-column-side:last-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+}
+
+@media (max-width: 720px) {
+  .cw-stack.home {
+    gap: 24px;
+  }
+
+  .home-welcome {
+    max-width: none;
+  }
+
+  .home-columns,
+  .home-columns > .home-column-side:last-child {
+    grid-template-columns: 1fr;
+  }
+
+  .home-columns > .home-column-side:last-child {
+    grid-column: auto;
+    display: flex;
+  }
+
+  .mini-threads {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .mini-threads .mt-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(3ch, auto);
+    grid-template-areas:
+      "id name count"
+      ". author date";
+    column-gap: 10px;
+    row-gap: 2px;
+  }
+
+  .mini-threads .mt-id {
+    grid-area: id;
+  }
+
+  .mini-threads .mt-name {
+    grid-area: name;
+  }
+
+  .mini-threads .mt-author {
+    grid-area: author;
+  }
+
+  .mini-threads .mt-date {
+    grid-area: date;
+    text-align: right;
+  }
+
+  .mini-threads .mt-count {
+    grid-area: count;
+  }
+}
+
+/* ----- Responsive: clearweb thread-list page ----- */
+@media (max-width: 900px) {
+  :root {
+    --col-aside: 1fr;
+  }
+
+  .top,
+  .body {
+    grid-template-columns: 1fr;
+    row-gap: 24px;
+  }
+
+  .board-thread-head {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+    align-items: start;
+  }
+
+  .board-thread-head .thread-head-actions {
+    justify-content: flex-start;
+  }
+
+  .top-cols {
+    display: none;
+  }
+
+  .intro {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "head"
+      "p1"
+      "p2";
+    row-gap: 16px;
+  }
+
+  /* Mobile thread-row layout: top line carries id · title ·
+     activity-dot · message-count, so the at-a-glance info
+     (who's active, how many messages) sits on a single line.
+     Creator and creation date wrap onto subsequent lines. */
+  .row {
+    grid-template-columns: 40px minmax(0, 1fr) auto 60px;
+    grid-template-areas:
+      "art name mark eur"
+      ".   sizes sizes sizes"
+      ".   mat   mat   mat";
+    column-gap: 10px;
+    row-gap: 2px;
+    padding: 6px 4px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .row .art   { grid-area: art; }
+  .row .name  { grid-area: name; }
+  .row .sizes { grid-area: sizes; }
+  .row .mat   { grid-area: mat; }
+  .row .mark  { grid-area: mark; text-align: center; }
+  .row .eur   { grid-area: eur; text-align: right; }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+  .page {
+    padding: 14px;
+    gap: 24px;
+  }
+
+  .site-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .site-nav {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .split {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .board-index {
+    grid-template-columns: 1fr;
+    row-gap: 24px;
+  }
+
+  .bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px 12px;
+    /* No `position: fixed` on mobile/tablet — the reply slide-up
+       panel anchors itself at bottom:0, and a fixed status bar
+       would stack on top of it (or collide on iOS Safari, where
+       the visual viewport shrinks when the keyboard opens).
+       Static positioning lets the footer flow at the end of the
+       page; `margin-top: auto` (set on the desktop rule above)
+       still pushes it to the viewport bottom on short pages. */
+  }
+
+  .b-meta {
+    gap: 16px;
+  }
+
+  .board-card,
+  .thread-row {
+    grid-template-columns: 1fr;
+    row-gap: 4px;
+  }
+
+  .board-card .meta,
+  .thread-meta {
+    text-align: left;
+  }
+
+  .catalog-header {
+    display: none;
+  }
+
+  .catalog-row {
+    grid-template-columns: 1fr;
+    row-gap: 4px;
+    padding: 8px 0;
+  }
+
+  .post {
+    grid-template-columns: 1fr;
+    row-gap: 10px;
+  }
+
+  .post aside {
+    border-right: 0;
+    border-bottom: 1px solid #000;
+    padding: 0 0 8px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 12px;
+    gap: 20px;
+  }
+
+  .site-nav {
+    gap: 12px;
+  }
+}
+
+/* =============================================================
+   THREAD-VIEW REDESIGN
+   Scoped to `.thread-view` so it doesn't reach older thread-skeleton
+   pages that intentionally keep their current look untouched.
+   ============================================================= */
+
+/* The fixed footer sits over the bottom of the viewport on the
+   thread page; reserve space for it so the last post isn't
+   hidden behind the status bar.  Uses :has() (Tor Browser 14+);
+   on older browsers the footer falls back to the default sticky
+   behaviour, which still works.
+body:has(.thread-view) .bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+}
+body:has(.thread-view) .page {
+  padding-bottom: 36px;
+} */
+
+/* ----- thread head: title (left) + action toolbar (right) ----- */
+.thread-view .thread-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 24px;
+  align-items: end;
+}
+
+.thread-view .thread-head-main {
+  min-width: 0;
+}
+
+.thread-view .thread-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.thread-view .thread-head-actions form {
+  margin: 0;
+  display: inline-flex;
+}
+
+/* All bracketed action buttons across the thread page —
+   `[ + Post ]`, `[ Delete ]`, `[ Pin ]`, `[ Pin OP ]`,
+   `[ Post Reply ]`, the sort toggle — are rendered as plain
+   text in the same flavour as the site-nav links: no border,
+   no background, hover-inverts.  Same convention all the way
+   down so the visual hierarchy is the bracket convention
+   itself rather than weight or border. */
+.thread-view .thread-action,
+.thread-view .thread-action:link,
+.thread-view .thread-action:visited,
+.thread-view .thread-head-actions button,
+.thread-view .post-action,
+.thread-view .post-actions button,
+.thread-view .reply-submit,
+.thread-view .reply-close,
+.thread-view .thread-sort-link {
+  display: inline-block;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
+  padding: 0 1px;
+  margin: 0 -1px;
+  cursor: pointer;
+  white-space: nowrap;
+  align-self: auto;
+  justify-self: auto;
+  line-height: inherit;
+  min-height: 0;
+}
+
+.thread-view .thread-action:hover,
+.thread-view .thread-head-actions button:hover,
+.thread-view .post-action:hover,
+.thread-view .post-actions button:hover,
+.thread-view .reply-submit:hover,
+.thread-view .reply-close:hover,
+.thread-view .thread-sort-link:hover {
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+}
+
+/* The primary action ([+ Post]) carries a permanent inverted
+   slab so it reads as the call-to-action of the page. */
+.thread-view .thread-action.primary,
+.thread-view .thread-action.primary:link,
+.thread-view .thread-action.primary:visited {
+
+}
+.thread-view .thread-action.primary:hover {
+  background: #000;
+  color: #fff;
+}
+
+.thread-view .thread-action.disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.thread-view .thread-action.disabled:hover {
+  background: none;
+  color: inherit;
+}
+
+/* ----- sort / count strip ----- */
+.thread-view .thread-sort {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  padding: 0;
+  border-bottom: 1px solid #d6d6d6;
+  padding-bottom: 14px;
+}
+
+.thread-view .thread-sort-spacer {
+  flex: 1;
+}
+
+/* ----- posts (override the legacy two-col post layout to give
+        the content area room for the floated image/attachments) ----- */
+.thread-view .post {
+  /* keep the existing 170px aside / 1fr body grid */
+  align-items: stretch;
+}
+
+.thread-view .post aside .post-op-tag {
+  display: inline-block;
+  font-size: 13px;
+  opacity: 0.55;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  width: fit-content;
+}
+
+.thread-view .post-side-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.thread-view .post-side-actions form {
+  margin: 0;
+  display: inline-flex;
+}
+
+/* The .post-content wrapper holds image (float-right) + body +
+   attachments + actions, in document order.  We use a block-flow
+   container with `overflow: hidden` so the trailing actions row
+   appears below the float. */
+.thread-view .post-content {
+  min-width: 0;
+  position: relative;
+}
+
+/* When a .post has no `<aside>` sibling (i.e. .post-content is the
+   only child) — used on /manual, /admin/audit and /account, where
+   the box wraps prose rather than a forum reply — let the content
+   span the full grid so paragraphs and tables use the full box
+   width instead of being squeezed into the 170px aside column. */
+.thread-view .post > .post-content:only-child {
+  grid-column: 1 / -1;
+}
+
+/* In the same prose-style boxes the .post-body paragraphs are static
+   template prose, not user-submitted markdown — so the global
+   `white-space: pre-wrap` (which preserves the leading newline +
+   indent from the HTML source) makes them render visibly indented
+   relative to the surrounding h2 / form.  Fall back to `normal` so
+   leading whitespace collapses and paragraphs sit flush left. */
+.thread-view .post > .post-content:only-child .post-body {
+  white-space: normal;
+  margin: 10px 0 20px 0;
+  max-width: 500px;
+}
+
+.manual-page .manual-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.manual-page .post {
+  border: none;
+  padding-left: 0;
+  min-width: 0;
+}
+.manual-page .post > .post-content:only-child .post-body {
+  max-width: 500px;
+}
+.manual-page .manual-section-break {
+  margin-top: 42px;
+}
+
+.thread-view .post-content::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+.thread-view .post-image-float {
+  float: right;
+  display: inline-block;
+  border: 1px solid #000;
+  margin: 0 0 10px 16px;
+  max-width: min(250px, 45%);
+  background: #fff;
+}
+
+.thread-view .post-image-float img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.thread-view .post-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+/* ----- pinned-post visual -----
+   Distinguished from regular posts by a dashed 1px border only —
+   no thicker border, no diagonal stripe background.  Same visual
+   convention is reused for the delete-account box on /account
+   (which carries `.is-pinned` to flag itself as a special-care
+   action). */
+.thread-view .post.is-pinned {
+  border-style: dashed;
+  background: #fff;
+}
+
+.thread-view .post-pinned-label {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+  background: #fff;
+}
+
+/* ----- file attachments: dashed-border block under the body ----- */
+.thread-view .post-attachments {
+  margin-top: 12px;
+  border: 1px dashed #000;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.thread-view .post-attachments-label {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-bottom: 2px;
+}
+
+.thread-view .post-attachment {
+  font-weight: 500;
+  text-decoration: none;
+  color: inherit;
+  word-break: break-all;
+  padding: 0 2px;
+  margin: 0 -2px;
+  align-self: flex-start;
+}
+
+.thread-view .post-attachment:hover {
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+}
+
+.thread-view .post-attachment-meta {
+  font-size: 11px;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
+
+/* ----- per-post actions row (Pin / Unpin) ----- */
+.thread-view .post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.thread-view .post-actions form {
+  margin: 0;
+  display: inline-flex;
+}
+
+/* =============================================================
+   REPLY SLIDE-UP PANEL (no JS, :target-driven)
+
+   - hidden by default
+   - revealed when the URL fragment is #reply
+   - sits above the fixed footer (bottom: 32px)
+   - the inner area scrolls if the form gets tall
+   ============================================================= */
+.thread-view .reply-panel {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0; /* clear the fixed status bar */
+  height: 50vh;
+  max-height: 60vh;
+  min-height: 240px;
+  background: #fff;
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #000;
+  z-index: 60;
+  box-shadow: 0 -4px 0 rgba(0, 0, 0, 0.04);
+}
+
+.thread-view .reply-panel:target {
+  display: block;
+}
+
+.thread-view .reply-panel-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  gap: 10px;
+  overflow: auto;
+}
+
+.thread-view .reply-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #000;
+  padding-bottom: 8px;
+}
+
+.thread-view .reply-panel-head strong {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.thread-view .reply-close {
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  margin: -2px -6px;
+}
+
+.thread-view .reply-close:hover {
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+}
+
+/* Override the legacy .reply-form border/padding only inside the
+   slide-up panel. */
+.thread-view .reply-form-panel {
+  border: none;
+  padding: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.thread-view .reply-body {
+  flex: 1;
+  min-height: 100px;
+  resize: vertical;
+}
+
+.thread-view .reply-form-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px;
+}
+
+.thread-view .reply-attach {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 1;
+}
+
+.thread-view .reply-attach > span {
+  opacity: 0.75;
+}
+
+.thread-view .reply-sage {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.thread-view .reply-sage input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-content: center;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border: 1px solid #000;
+  background: #fff;
+  cursor: pointer;
+}
+
+.thread-view .reply-sage input::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  transform: scale(0);
+  background: #000;
+}
+
+.thread-view .reply-sage input:checked::before {
+  transform: scale(1);
+}
+
+.thread-view .reply-sage input:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
+/* The "[ Post Reply ]" submit lives at the right edge of the
+   form-meta row. Borderless via the shared rule above; we only
+   need to push it to the right and align it. */
+.thread-view .reply-submit {
+  margin-left: auto;
+  align-self: end;
+}
+
+.thread-view .reply-hint {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ----- Responsive: thread-view ----- */
+@media (max-width: 900px) {
+  .thread-view .thread-head {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+  }
+  .thread-view .thread-head-actions {
+    justify-content: flex-start;
+  }
+  .thread-view .post-image-float {
+    float: none;
+    max-width: 100%;
+    margin: 8px 0;
+  }
+  .thread-view .reply-panel {
+    height: 60vh;
+    max-height: 75vh;
+  }
+}
+
+@media (max-width: 600px) {
+  .thread-view .reply-form-meta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .thread-view .reply-submit {
+    margin-left: 0;
+    align-self: flex-start;
+  }
+}
+
+/* ============================================================
+   Honeypot anti-bot field.
+   Visually invisible AND off-screen, so screen-readers also skip
+   it (combined with aria-hidden on the label in the template).
+   Bots that auto-fill any text input will still set it; the
+   server rejects the submission when this field is non-empty.
+   ============================================================ */
+.hp-field {
+  position: absolute !important;
+  left: -10000px !important;
+  top: auto !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Inline-flow variant of the activity dot used in thread-row meta
+   strips, where the dot needs to sit on the text baseline rather
+   than break onto its own line. */
+.activity-dot--inline {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* ============================================================
+   Account / audit page accents.
+   .alert-ok is the neutral system-notice variant of .alert
+   (defined above) used by account, auth, and admin flash messages.
+   .audit-table is the read-only listing on /admin/audit.
+   ============================================================ */
+.alert-ok {
+  border-color: #000;
+  color: #000;
+  background: repeating-linear-gradient(-45deg, #fff 0 6px, #f3f3f3 6px 12px);
+}
+
+.audit-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.audit-table th,
+.audit-table td {
+  padding: 6px 10px 6px 0;
+  border-bottom: 1px solid var(--rule, rgba(0, 0, 0, 0.08));
+  text-align: left;
+  vertical-align: top;
+}
+.audit-table th {
+  font-weight: 500;
+  text-transform: uppercase;
+  opacity: 1;
+}
+
+/* Distribute columns across the full table width and align the
+   last column flush against the right edge.  The trick: every
+   column except the last gets `width: 1%; white-space: nowrap;`,
+   which sizes them to their content; the last column inherits
+   the remaining space and is right-aligned, so its text ends
+   exactly at the table's right edge.  This frees up real estate
+   on phones and tablets without changing the markup, and
+   gives the desktop view a balanced "all columns to the edges"
+   feel instead of bunched-on-the-left. */
+.audit-table th,
+.audit-table td {
+  width: 1%;
+  white-space: nowrap;
+}
+.audit-table th:last-child,
+.audit-table td:last-child {
+  width: auto;
+  text-align: right;
+  padding-right: 0;
+  white-space: nowrap;
+}
+
+/* On phone-sized viewports the table is dense — tighten the
+   per-cell padding so the columns fit without horizontal scroll
+   on the typical 360–414px phone width. */
+@media (max-width: 600px) {
+  .audit-table th,
+  .audit-table td {
+    padding: 6px 8px 6px 0;
+  }
+  .audit-table th:last-child,
+  .audit-table td:last-child {
+    padding-right: 0;
+  }
+}
+
+.audit-log-table {
+  table-layout: fixed;
+}
+.audit-log-table th:nth-child(1),
+.audit-log-table td:nth-child(1) {
+  width: 28%;
+}
+.audit-log-table th:nth-child(2),
+.audit-log-table td:nth-child(2) {
+  width: 22%;
+}
+.audit-log-table th:nth-child(3),
+.audit-log-table td:nth-child(3) {
+  width: 26%;
+}
+.audit-log-table th:nth-child(4),
+.audit-log-table td:nth-child(4) {
+  width: 24%;
+}
+.audit-log-table th,
+.audit-log-table td,
+.audit-log-table th:last-child,
+.audit-log-table td:last-child {
+  white-space: normal;
+}
+.audit-log-table code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .audit-log-table,
+  .audit-log-table thead,
+  .audit-log-table tbody,
+  .audit-log-table tr,
+  .audit-log-table th,
+  .audit-log-table td {
+    display: block;
+  }
+  .audit-log-table thead {
+    display: none;
+  }
+
+  .audit-log-table tbody {
+    display: grid;
+    gap: 10px;
+  }
+  .audit-log-table tr {
+    border-bottom: 1px solid var(--rule, rgba(0, 0, 0, 0.08));
+    padding-bottom: 8px;
+  }
+  .audit-log-table td,
+  .audit-log-table td:last-child {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 10px;
+    padding: 3px 0;
+    border-bottom: none;
+    text-align: left;
+    white-space: normal;
+  }
+  .audit-log-table td:nth-child(1),
+  .audit-log-table td:nth-child(2),
+  .audit-log-table td:nth-child(3),
+  .audit-log-table td:nth-child(4) {
+    width: 100%;
+  }
+  .audit-log-table td::before {
+    content: attr(data-label);
+    font-size: 0.78em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+}
+
+.admin-users-search {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto auto;
+  align-items: end;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+}
+.admin-users-search label {
+  min-width: 0;
+}
+.admin-users-search .search-input {
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #000;
+  border-radius: 0;
+  padding: 4px 0;
+  color: #000;
+  width: 100%;
+  outline: none;
+}
+.admin-users-search .reset-button {
+  line-height: 1.45;
+  padding: 0;
+}
+.admin-users-search-button {
+  align-self: end;
+}
+
+.admin-users-table {
+  table-layout: fixed;
+}
+.admin-users-table th:nth-child(1),
+.admin-users-table td:nth-child(1) {
+  width: 10%;
+}
+.admin-users-table th:nth-child(2),
+.admin-users-table td:nth-child(2) {
+  width: 25%;
+}
+.admin-users-table th:nth-child(3),
+.admin-users-table td:nth-child(3) {
+  width: 12%;
+}
+.admin-users-table th:nth-child(4),
+.admin-users-table td:nth-child(4) {
+  width: 15%;
+}
+.admin-users-table th:nth-child(5),
+.admin-users-table td:nth-child(5) {
+  width: 12%;
+}
+.admin-users-table th:nth-child(6),
+.admin-users-table td:nth-child(6) {
+  width: 26%;
+}
+.admin-users-table th,
+.admin-users-table td,
+.admin-users-table th:last-child,
+.admin-users-table td:last-child {
+  white-space: normal;
+}
+.admin-users-table th {
+  font-size: 13px;
+}
+.admin-users-table th:last-child,
+.admin-users-table td:last-child {
+  text-align: right;
+}
+.admin-users-table code,
+.admin-users-table a {
+  overflow-wrap: anywhere;
+}
+.admin-users-table th a {
+  color: inherit;
+  display: inline-block;
+  position: relative;
+  text-decoration: none;
+  z-index: 0;
+}
+.admin-users-table th a:hover,
+.admin-users-table th a.is-active {
+  color: #fff;
+  text-decoration: none;
+}
+.admin-users-table th a:hover::before,
+.admin-users-table th a.is-active::before {
+  background: #000 !important;
+  bottom: 0;
+  content: "";
+  left: -4px;
+  position: absolute;
+  right: -4px;
+  top: 0;
+  z-index: -1;
+}
+.admin-user-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.admin-users-table .status-dot {
+  flex: 0 0 auto;
+}
+
+.admin-board-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.admin-board-form {
+  max-width: none;
+  gap: 12px;
+}
+.admin-board-form h2 {
+  margin: 0 0 6px;
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.admin-board-form textarea {
+  min-height: 120px;
+}
+.admin-board-table-wrap {
+  min-width: 0;
+  overflow-x: auto;
+}
+.admin-boards-table {
+  table-layout: fixed;
+}
+.admin-boards-table th:nth-child(1),
+.admin-boards-table td:nth-child(1) {
+  width: 8%;
+}
+.admin-boards-table th:nth-child(2),
+.admin-boards-table td:nth-child(2) {
+  width: 42%;
+}
+.admin-boards-table th:nth-child(3),
+.admin-boards-table td:nth-child(3) {
+  width: 18%;
+}
+.admin-boards-table th:nth-child(4),
+.admin-boards-table td:nth-child(4) {
+  width: 10%;
+}
+.admin-boards-table th:nth-child(5),
+.admin-boards-table td:nth-child(5) {
+  width: 22%;
+}
+.admin-boards-table th,
+.admin-boards-table td,
+.admin-boards-table th:last-child,
+.admin-boards-table td:last-child {
+  border-bottom: none;
+  text-align: left;
+  white-space: normal;
+}
+.admin-boards-table thead th {
+  padding-bottom: 20px;
+}
+.admin-boards-table th:last-child,
+.admin-boards-table td:last-child {
+  text-align: right;
+}
+.admin-board-description {
+  display: block;
+  margin-top: 3px;
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+}
+.admin-board-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: baseline;
+  justify-content: flex-end;
+}
+.admin-board-actions form {
+  margin: 0;
+}
+
+.operator-actions {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.operator-actions p {
+  margin: 0;
+}
+
+.moderation-status-table {
+  table-layout: fixed;
+}
+.moderation-status-table th:nth-child(1),
+.moderation-status-table td:nth-child(1) {
+  width: 10%;
+}
+.moderation-status-table th:nth-child(2),
+.moderation-status-table td:nth-child(2) {
+  width: 42%;
+}
+.moderation-status-table th:nth-child(3),
+.moderation-status-table td:nth-child(3) {
+  width: 18%;
+}
+.moderation-status-table th:nth-child(4),
+.moderation-status-table td:nth-child(4) {
+  width: 20%;
+}
+.moderation-status-table th:nth-child(5),
+.moderation-status-table td:nth-child(5) {
+  width: 10%;
+}
+.moderation-status-table th,
+.moderation-status-table td,
+.moderation-status-table th:last-child,
+.moderation-status-table td:last-child {
+  text-align: left;
+  white-space: normal;
+}
+.moderation-status-table td:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .admin-board-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .admin-board-form {
+    gap: 14px;
+  }
+  .admin-board-form h2 {
+    margin-bottom: 2px;
+  }
+  .admin-board-form .btn-row {
+    gap: 12px 16px;
+  }
+  .admin-board-table-wrap {
+    overflow-x: visible;
+  }
+  .admin-boards-table,
+  .admin-boards-table thead,
+  .admin-boards-table tbody,
+  .admin-boards-table tr,
+  .admin-boards-table th,
+  .admin-boards-table td {
+    display: block;
+  }
+  .admin-boards-table thead {
+    display: none;
+  }
+  .admin-boards-table tbody {
+    display: grid;
+    gap: 18px;
+  }
+  .admin-boards-table tr {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-areas:
+      "id board"
+      "id slug"
+      "id threads"
+      "actions actions";
+    column-gap: 12px;
+    row-gap: 4px;
+    border-bottom: none;
+    padding: 0 0 2px;
+  }
+  .admin-boards-table td,
+  .admin-boards-table td:last-child {
+    width: 100%;
+    display: block;
+    padding: 0;
+    border-bottom: none;
+    text-align: left;
+    min-width: 0;
+  }
+  .admin-boards-table td:nth-child(1),
+  .admin-boards-table td:nth-child(2),
+  .admin-boards-table td:nth-child(3),
+  .admin-boards-table td:nth-child(4),
+  .admin-boards-table td:nth-child(5) {
+    width: 100%;
+  }
+  .admin-boards-table td:nth-child(1) {
+    grid-area: id;
+    font-variant-numeric: tabular-nums;
+  }
+  .admin-boards-table td:nth-child(2) {
+    grid-area: board;
+  }
+  .admin-boards-table td:nth-child(3) {
+    grid-area: slug;
+  }
+  .admin-boards-table td:nth-child(4) {
+    grid-area: threads;
+  }
+  .admin-boards-table td:nth-child(5) {
+    grid-area: actions;
+    padding-top: 6px;
+  }
+  .admin-boards-table td::before {
+    content: none;
+  }
+  .admin-boards-table td[data-label="slug"]::before,
+  .admin-boards-table td[data-label="threads"]::before {
+    content: attr(data-label) ": ";
+    font-size: 1em;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    opacity: 0.6;
+  }
+  .admin-board-description {
+    margin-top: 2px;
+  }
+  .admin-board-actions {
+    justify-content: flex-start;
+    gap: 8px 16px;
+  }
+
+  .admin-users-search {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+  .admin-users-search .reset-button {
+    justify-self: start;
+  }
+
+  .admin-users-table,
+  .admin-users-table thead,
+  .admin-users-table tbody,
+  .admin-users-table tr,
+  .admin-users-table th,
+  .admin-users-table td {
+    display: block;
+  }
+  .admin-users-table thead {
+    display: none;
+  }
+  .admin-users-table tbody {
+    display: grid;
+    gap: 10px;
+  }
+  .admin-users-table tr {
+    border-bottom: 1px solid var(--rule, rgba(0, 0, 0, 0.08));
+    padding-bottom: 8px;
+  }
+  .admin-users-table td,
+  .admin-users-table td:last-child {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 10px;
+    padding: 3px 0;
+    border-bottom: none;
+    text-align: left;
+    white-space: normal;
+  }
+  .admin-users-table td:nth-child(1),
+  .admin-users-table td:nth-child(2),
+  .admin-users-table td:nth-child(3),
+  .admin-users-table td:nth-child(4),
+  .admin-users-table td:nth-child(5),
+  .admin-users-table td:nth-child(6) {
+    width: 100%;
+  }
+  .admin-users-table td::before {
+    content: attr(data-label);
+    font-size: 0.78em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+}
+
+/* ============================================================
+   /boards directory page
+
+   Full-width board catalog.  Five columns: ID · Board name ·
+   Topic / description · Active since · Current threads.
+   Header row carries column labels, then one .boards-table-row
+   per board (a hover-invert <a> link to that board's category
+   page).  All five columns share the same grid template so the
+   header and body line up exactly.
+   ============================================================ */
+.boards-page .boards-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.boards-page .boards-table-header,
+.boards-page .boards-table-row {
+  display: grid;
+  grid-template-columns:
+    60px                      /* Index */
+    minmax(140px, 0.7fr)      /* Board name */
+    minmax(220px, 2fr)        /* Topic / description */
+    minmax(110px, 0.45fr)     /* Active since */
+    150px;                    /* Active thread count */
+  column-gap: 16px;
+  /* `padding: 0 4px; margin: 0 -4px;` reproduces the .row /
+     .catalog-row hover trick: content sits flush with the column
+     where the rest of the page lays out (so labels and cells stay
+     put), but the row's hover slab overhangs the column by 4px on
+     each side — same convention the thread catalog and the home
+     aside lists use. */
+  padding: 0 4px;
+  margin: 0 -4px;
+  align-items: baseline;
+}
+
+.boards-page .boards-table-header {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 40px;
+}
+
+.boards-page .boards-table-row {
+  text-decoration: none;
+  color: inherit;
+  transition: background 80ms linear, color 80ms linear;
+}
+
+.boards-page .boards-table-row + .boards-table-row {}
+
+.boards-page .boards-table-row:hover {
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+}
+
+/* truncate any cell that would overflow its column — the topic
+   description is the only long-form column in practice but the
+   rule is uniform so we don't have to special-case any cell */
+.boards-page .boards-table-header > *,
+.boards-page .boards-table-row > * {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boards-page .boards-table-row .b-name {
+  font-weight: 500;
+}
+
+.boards-page .b-id,
+.boards-page .b-since,
+.boards-page .b-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.boards-page .b-count {
+  text-align: right;
+}
+
+/* Mobile collapse: hide the column header (labels would crowd
+   the viewport) and stack each row's cells in a compact 3-row
+   grid.  The Index + Active count sit on the same line as the
+   board name; description and creation date wrap underneath. */
+@media (max-width: 900px) {
+  .boards-page .boards-table-header {
+    display: none;
+  }
+  .boards-page .boards-table-row {
+    grid-template-columns: 50px 1fr auto;
+    grid-template-areas:
+      "id   name  count"
+      ".    desc  desc"
+      ".    since since";
+    row-gap: 4px;
+    padding: 10px 4px;
+  }
+  .boards-page .boards-table-row .b-id    { grid-area: id; }
+  .boards-page .boards-table-row .b-name  { grid-area: name; }
+  .boards-page .boards-table-row .b-desc  { grid-area: desc; white-space: normal; }
+  .boards-page .boards-table-row .b-since { grid-area: since; }
+  .boards-page .boards-table-row .b-count { grid-area: count; }
+}
+
+/* ============================================================
+   RESPONSIVE: TABLET / MOBILE REFINEMENTS
+
+   The desktop layout (≥901px) is intentionally untouched — these
+   rules only fire at viewport widths where the existing 900px /
+   600px / 480px collapse rules already activate.
+
+   The big-ticket items here address writing on mobile/tablet:
+
+     1. Inputs and <textarea>s are bumped to 16px.  Anything below
+        that triggers iOS Safari's "zoom on focus" behaviour, which
+        forces the user to pinch-zoom out after every focus change —
+        completely breaks the posting flow.
+
+     2. The desktop reply slide-up panel uses `position: fixed` +
+        `bottom: 0` + a `vh`-based height.  On iOS the visual
+        viewport shrinks when the on-screen keyboard opens, but
+        `vh` units don't update — the textarea ends up half-hidden
+        behind the keyboard, with the [Post Reply] button often
+        offscreen.  We turn the panel into a full-screen modal on
+        small viewports so the keyboard pushes content normally
+        and the textarea always has room.
+
+     3. The fixed footer (`.bottom`) is unfixed at <=900px (in the
+        existing media query above) so it can't stack with the
+        reply panel.
+
+     4. `.post` aside on phones folds into a single horizontal row
+        of meta — author / role / date / actions — instead of
+        eating a full vertical column on a 360px screen.
+   ============================================================ */
+
+/* ---- Tablet & mobile (<=900px) ---- */
+@media (max-width: 900px) {
+
+  /* Form inputs: 16px to defeat iOS Safari auto-zoom on focus.
+     Selectors mirror the desktop input rule so every field on the
+     site gets the bump (login, register, new thread, account,
+     reply panel, search, etc). */
+  input:not([type]),
+  input[type="text"],
+  input[type="password"],
+  input[type="url"],
+  input[type="email"],
+  input[type="number"],
+  input[type="search"],
+  select,
+  textarea {
+    font-size: 16px;
+    line-height: 1.4;
+    padding: 10px 12px;
+  }
+
+  /* Search bar in the .top-logo slot uses a smaller pad on desktop
+     — keep it visually compact on tablet/mobile but still 16px. */
+  .search-form input[type="search"] {
+    padding: 8px 10px;
+  }
+
+  /* Site header: a touch tighter so 7+ nav items wrap cleanly. */
+  .site-header {
+    gap: 10px;
+  }
+  .site-nav {
+    gap: 14px;
+    row-gap: 8px;
+  }
+
+  /* Form cards: trim the padding so the form fits with the page's
+     14px gutter. The .wide variant (used by /threads/new) shrinks
+     to fill the available width. */
+  .form-card {
+    padding: 14px;
+    gap: 12px;
+  }
+  .form-card.wide {
+    max-width: 100%;
+  }
+
+  /* Boost the default textarea height on tablet/mobile: the
+     desktop default of 140px feels cramped once the field
+     stretches to viewport width with 16px text. */
+  textarea {
+    min-height: 180px;
+  }
+
+  /* ---- Reply slide-up panel → full-screen modal ----
+     Anchored to all four edges so it covers the full visual
+     viewport.  z-index sits above the (now static) footer. */
+  .thread-view .reply-panel {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    z-index: 100;
+    border: none;
+    box-shadow: none;
+  }
+
+  .thread-view .reply-panel-inner {
+    height: 100%;
+    padding: 14px;
+    gap: 12px;
+    /* `100dvh` (dynamic viewport height) keeps the modal correctly
+       sized on iOS Safari when the URL bar collapses or the
+       keyboard appears. Browsers without dvh support fall back to
+       the parent's height: 100%. */
+    max-height: 100dvh;
+  }
+
+  /* Inside the modal the textarea grows to take all available
+     vertical space — the header and form-meta row hold their
+     intrinsic size, the textarea fills the gap. */
+  .thread-view .reply-body {
+    flex: 1;
+    min-height: 120px;
+    /* `resize: none` on touch UIs — the iOS handle is awkward and
+       the modal already gives the textarea the full screen. */
+    resize: none;
+  }
+
+  /* ---- Reply form-meta: stack column-direction on tablet too ----
+     On desktop the meta row is `flex-direction: row` with the file
+     picker on the left (`flex: 1 1 220px`) and the [Post Reply]
+     submit pushed right via `margin-left: auto`. On a tablet- or
+     phone-width viewport that combination can push the submit
+     button past the right edge of the form (because the file
+     input's intrinsic width on iOS includes the picker chrome +
+     filename, which doesn't always shrink below its flex-basis).
+     Stacking the meta vertically below the textarea keeps the
+     [Post Reply] button visible without horizontal scroll. */
+  .thread-view .reply-form-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+  }
+  .thread-view .reply-attach {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .thread-view .reply-form-meta input[type="file"] {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .thread-view .reply-submit {
+    margin-left: 0;
+    justify-self: start;
+  }
+  /* Defensive: nothing inside the modal panel may exceed the
+     panel's own width — guards against the textarea/file input
+     pushing the form past the viewport on iOS Safari. */
+  .thread-view .reply-form-panel,
+  .thread-view .reply-form-panel > * {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .manual-page .manual-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  /* Search form on the category page: input grows to fill, the
+     reset link wraps on a new line if needed. */
+  .aside .search-row {
+    grid-template-columns: 1fr;
+    row-gap: 6px;
+  }
+  .reset-button {
+    justify-self: start;
+  }
+}
+
+/* ---- Phone-sized adjustments (≤600px) ---- */
+@media (max-width: 600px) {
+  .page {
+    padding: 12px;
+    gap: 20px;
+  }
+
+  /* Thread head: action toolbar (`[ + Post ]`, `[ Delete ]`)
+     wraps to its own line under the title with comfortable gap. */
+  .thread-view .thread-head {
+    gap: 10px;
+  }
+  .thread-view .thread-head-actions {
+    gap: 10px 14px;
+  }
+
+  /* Crumb breadcrumb wraps cleanly when the page hierarchy is
+     deep (e.g. forum / boards / category / thread title). */
+  .crumb {
+    word-break: break-word;
+    line-height: 1.6;
+  }
+
+  /* Post block on phones — fold the aside into a horizontal
+     meta strip so the body gets the full width. */
+  .post {
+    padding: 10px;
+    column-gap: 10px;
+    row-gap: 8px;
+  }
+  .post aside {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+    border-bottom: 1px solid #000;
+    padding: 0 0 8px 0;
+  }
+  .post aside strong {
+    font-size: 13px;
+  }
+  .thread-view .post aside .post-side-actions {
+    margin-top: 0;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .thread-view .post aside .post-op-tag {
+    margin-left: auto;
+  }
+
+  /* Sort strip: count + toggle stay on one line, but allow wrap
+     if the labels are long. */
+  .thread-view .thread-sort {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 10px;
+  }
+
+  /* Boards page on phones: drop the hidden index column entirely
+     and lay everything out single-column. The id sits next to
+     the name, the rest stacks underneath. */
+  .boards-page .boards-table-row {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "id    name"
+      "desc  desc"
+      "since count";
+    column-gap: 10px;
+    row-gap: 4px;
+    padding: 10px 4px;
+  }
+  .boards-page .boards-table-row .b-count {
+    text-align: right;
+  }
+
+  /* Category catalog row: keep some breathing room between rows
+     and ensure long titles wrap rather than truncate. */
+  .catalog-row {
+    padding: 10px 0;
+    row-gap: 4px;
+  }
+  .catalog-title {
+    white-space: normal;
+  }
+
+  /* Reply panel inner padding tightens on phones. */
+  .thread-view .reply-panel-inner {
+    padding: 12px;
+    gap: 10px;
+  }
+  .thread-view .reply-panel-head {
+    padding-bottom: 6px;
+  }
+
+  /* The attachments label + file picker stay readable. */
+  .thread-view .reply-attach {
+    flex: 1 1 100%;
+    font-size: 11px;
+  }
+  .thread-view .reply-submit {
+    align-self: stretch;
+    text-align: left;
+  }
+
+  /* Footer: keep the user/status meta legible by allowing the
+     two pieces (b-context / b-meta) to wrap to two lines. */
+  .b-meta {
+    gap: 10px 16px;
+  }
+  .b-divider {
+    display: none;
+  }
+}
+
+/* ---- Smallest phones (≤480px) ---- */
+@media (max-width: 480px) {
+  .page {
+    padding: 10px;
+    gap: 18px;
+  }
+
+  .site-header {
+    gap: 6px;
+  }
+  .site-nav {
+    gap: 10px;
+    row-gap: 6px;
+  }
+
+  /* Title sizing on a very small viewport — keeps the h1 from
+     pushing the action toolbar onto a third line. */
+  h1 {
+    font-size: 13px;
+  }
+
+  /* The category index (.row) on tiny screens — already collapses
+     to a 3-col grid via the existing 900px rule, but at <480px
+     the column-gap of 16px is too generous and the dot column
+     ends up isolated. Tighten the gap. */
+  .row {
+    column-gap: 10px;
+    padding: 8px 4px;
+  }
+
+  /* Post block: reduce inner padding so the body has more room. */
+  .post {
+    padding: 8px;
+  }
+
+  /* Form card padding tightens further on the very small viewport. */
+  .form-card {
+    padding: 12px;
+  }
+
+  /* Reply panel modal padding tightens; meta row gap stays. */
+  .thread-view .reply-panel-inner {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  /* Image attachments inside posts cap to the full width. */
+  .thread-view .post-image-float {
+    margin: 8px 0;
+  }
+}

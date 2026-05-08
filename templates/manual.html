@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Manual · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span><a href="/manual">manual</a>{% endblock %}
+
+{% block content %}
+<article class="thread thread-view manual-page">
+  <header class="thread-head">
+    <div class="thread-head-main">
+      <p class="crumb"><a href="/">board</a> / <a href="/manual">manual</a></p>
+      <h1>Manual</h1>
+      <p class="meta">How this board works · what gets deleted when</p>
+    </div>
+  </header>
+
+  <div class="manual-grid">
+    <section class="post">
+      <div class="post-content block-text">
+        <h2>Account model</h2>
+        <p class="post-body block-text">
+          The manual and public entry pages are visible before login. Authentication is required for boards, threads, posting, and account management. Registration requires only a username and password. Passwords are stored exclusively as secure hashes. No additional data is collected and no recovery mechanism is provided.
+        </p>
+        <p class="post-body block-text">
+          Member sessions remain valid for 6 hours. Multiple sessions may exist concurrently across devices. All active sessions can be terminated through the account settings if necessary.
+        </p>
+        <p class="post-body block-text">
+          Accounts may be permanently deleted. Associated threads and posts remain to preserve continuity, but authorship is removed and displayed as “[deleted]”.
+        </p>
+
+        <h2>Posting</h2>
+        <p class="post-body">
+          Threads are created within a board and require a title and body. Titles must range from 4 to 120 characters. Opening posts must range from 10 to 8,000 characters.
+        </p>
+        <p class="post-body">
+          Opening posts and replies may include up to five images with a combined size limit of 500 kilobytes. Reply bodies are limited to 5,000 characters.
+        </p>
+        <p class="post-body">
+          Accepted formats are PNG, JPEG, GIF, and WebP. All other file types are rejected.
+        </p>
+        <p class="post-body">
+          <strong>Image metadata is preserved.</strong> The server does not strip EXIF, ICC profiles, embedded thumbnails, or any other in-file metadata, so images may carry information such as camera GPS coordinates, device serial numbers, capture timestamps, or steganographic payloads. Strip metadata client-side before posting if you do not want it published.
+        </p>
+        <h2>Content Formating</h2>
+        <p class="post-body">
+          A restricted subset of Markdown is supported, including bold and italic text, inline code, code blocks, lists, blockquotes, and hyperlinks. URLs are converted automatically.
+        </p>
+        <p class="post-body">
+          All HTML input is escaped and never rendered.
+        </p>
+
+        <h2>Lifecycle</h2>
+        <p class="post-body">
+          Threads are ordered by bump time. Replies move a thread to the top until it reaches the bump limit; after that, replies are still accepted but no longer bump the thread.
+        </p>
+        <p class="post-body">
+          Each board keeps a fixed number of threads. When a new thread pushes the board over the limit, the thread with the oldest bump is removed with its posts and media.
+        </p>
+
+        <h2>Data Security</h2>
+        <p class="post-body">
+          Post content is encrypted at rest using AES-256 with a server-held key. This prevents direct database access from exposing readable data.
+        </p>
+        <p class="post-body">
+          Secure deletion is enforced. Removed entries are overwritten, and periodic database rewrites eliminate residual data.
+        </p>
+
+        <h2>Anti-Bot</h2>
+        <p class="post-body">
+          Registration and login are protected by a server-side CAPTCHA. Posting includes hidden fields and timing constraints to detect automated behavior.
+        </p>
+        <p class="post-body">
+          A global limit of 50 registrations per hour is enforced.
+        </p>
+
+        <h2>Limits</h2>
+        <p class="post-body">
+          Usernames must be 3 to 16 characters and may include lowercase letters, digits, underscores, and hyphens. Passwords must be at least 10 characters. Members may keep up to three active threads; trusted users and moderators may keep up to five. Posting allows a small burst, then enforces the account cooldown. Replies also have a short per-thread cooldown, and thread creation has a longer cooldown.
+        </p>
+
+        <h2>Reporting</h2>
+        <p class="post-body">
+          There is no internal reporting system for moderation actions. Banned users may submit a single appeal while authenticated.
+        </p>
+        <p class="post-body">
+          All other matters requiring administrative attention must be handled through external communication channels.
+        </p>
+      </div>
+    </section>
+
+    <section class="post">
+      <div class="post-content block-text">
+        <h2>Protocol</h2>
+        <p class="post-body">
+          This board is for constructive discussions, analysis, and the exchange of information. Content solely intended to disrupt, manipulate, or flood the environment with unnecessary posts is not permitted.
+        </p>
+        <p class="post-body">
+          Any material that involves exploitation, sexual abuse, incitement to psychological or physical violence, or the targeted harassment of vulnerable individuals is strictly prohibited and will result in immediate exclusion from the network.
+        </p>
+        <p class="post-body">
+          Users are expected to behave respectfully, discreetly, and with an awareness of the consequences of their actions. Disagreements and critical discussions are welcome. Deliberate hostility, harassment, intimidation, or coordinated attacks are not permitted.
+        </p>
+        <p class="post-body">
+          The integrity of the network takes precedence over individual presence. Access may be revoked at any time if participation is deemed harmful to the network or its members.
+        </p>
+
+        <h2 class="manual-section-break">JavaScript Policy</h2>
+        <p class="post-body">
+          This board is intentionally built to run entirely without JavaScript. Browser JavaScript must be disabled before the site can be viewed, registered for, or logged into.
+        </p>
+        <p class="post-body">
+          In Tor Browser, use Security Level: Safest. This reduces browser attack surface, blocks many tracking and fingerprinting mechanisms, and creates a natural barrier against casual visitors and automated bots.
+        </p>
+        <p class="post-body">
+          The goal is a safer anonymous environment where the board does not depend on client-side code.
+        </p>
+      </div>
+    </section>
+  </div>
+</article>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Set up 2FA · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span><a href="/account">account</a><span class="sep">/</span><a href="/account/totp/enroll">2fa setup</a>{% endblock %}
+
+{% block content %}
+<article class="thread thread-view">
+  <header class="thread-head">
+    <div class="thread-head-main">
+      <p class="crumb"><a href="/">board</a> / <a href="/account">account</a> / <a href="/account/totp/enroll">2fa setup</a></p>
+      <h1>Set up two-factor authentication</h1>
+      <p class="meta">
+        This account is required to use a TOTP authenticator (e.g. Aegis,
+        FreeOTP, Google Authenticator).  Add the secret below to your
+        app, then enter the 6-digit code it shows to confirm.
+      </p>
+    </div>
+  </header>
+
+  {% match error %}
+  {% when Some with (message) %}
+    <p class="alert">{{ message }}</p>
+  {% when None %}
+  {% endmatch %}
+
+  <section class="post">
+    <div class="post-content">
+      <h2>1. Add the secret to your authenticator</h2>
+      <p class="post-body muted">
+        Either tap your app's "scan QR code" button and paste the link
+        below, or pick "enter setup key manually" and use the base32
+        secret.
+      </p>
+      <p class="post-body">
+        Account: <code>{{ username }}</code><br>
+        Secret (base32): <code>{{ secret_b32 }}</code>
+      </p>
+      <p class="post-body muted">
+        Provisioning URI:
+      </p>
+      <p class="post-body"><code>{{ provisioning_uri }}</code></p>
+    </div>
+  </section>
+
+  <section class="post is-pinned">
+    <div class="post-content">
+      <h2>2. Confirm the first code</h2>
+      <p class="post-body muted">
+        Enter the 6-digit code currently shown by your authenticator
+        for this account.  The secret is only saved after you confirm —
+        if anything goes wrong here, just hit "Log in" again to start
+        over.
+      </p>
+      <form class="form-card" method="post" action="/account/totp/enroll">
+        {# CSRF token here is sha256("totp-enroll" || secret) — bound
+           to the encrypted enrollment cookie so a stale form can't
+           confirm someone else's secret. #}
+        <input type="hidden" name="csrf_token" value="{{ enroll_csrf }}">
+        <label>
+          6-digit code
+          <input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+        </label>
+        <button class="button" type="submit">[ Confirm and enable 2FA ]</button>
+      </form>
+    </div>
+  </section>
+</article>
+{% endblock %}

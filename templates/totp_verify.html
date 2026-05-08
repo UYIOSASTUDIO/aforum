@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Two-factor code · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span><a href="/login">login</a><span class="sep">/</span><a href="/login/totp">2fa</a>{% endblock %}
+
+{% block content %}
+<header class="thread-head">
+  <div class="thread-head-main">
+    <p class="crumb"><a href="/">board</a> / <a href="/login">login</a> / <a href="/login/totp">2fa</a></p>
+    <h1>Two-factor code</h1>
+    <p class="meta">Enter your current authenticator code to finish signing in.</p>
+  </div>
+</header>
+
+<section class="auth-shell">
+  <form class="form-card" method="post" action="/login/totp">
+    <p class="post-body muted">
+      Open your authenticator app and enter the current 6-digit code
+      to finish signing in.
+    </p>
+    {% match error %}
+    {% when Some with (message) %}
+      <p class="alert">{{ message }}</p>
+    {% when None %}
+    {% endmatch %}
+    <label>
+      6-digit code
+      <input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autofocus>
+    </label>
+    <button class="button" type="submit">[ Continue ]</button>
+  </form>
+</section>
+{% endblock %}

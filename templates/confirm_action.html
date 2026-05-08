@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm: {{ action_label }} · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span><a href="{{ confirm_url }}">confirm</a>{% endblock %}
+
+{% block content %}
+<article class="thread thread-view">
+  <header class="thread-head">
+    <div class="thread-head-main">
+      <p class="crumb"><a href="/">board</a> / <a href="{{ confirm_url }}">confirm</a></p>
+      <h1>Confirm: {{ action_label }}</h1>
+      <p class="meta">
+        Step-up authentication required.  This action will run only
+        after your password{% if requires_totp %}, current 2FA code{% endif %}{% if requires_operator_secret %}, and operator secret{% endif %}
+        verify.
+      </p>
+    </div>
+  </header>
+
+  {% match error %}
+  {% when Some with (message) %}
+    <p class="alert">{{ message }}</p>
+  {% when None %}
+  {% endmatch %}
+
+  <section class="post is-pinned">
+    <div class="post-content">
+      <h2>Action summary</h2>
+      <p class="post-body">
+        Action: <code>{{ action }}</code><br>
+        Target: <strong>{{ target_name }}</strong>
+        <code>(#{{ target_id }})</code>
+      </p>
+
+      {% match current_user %}
+      {% when Some with (admin) %}
+      <form class="form-card" method="post" action="/admin/confirm">
+        <input type="hidden" name="csrf_token" value="{{ admin.csrf_token }}">
+        <input type="hidden" name="action" value="{{ action }}">
+        <input type="hidden" name="target_id" value="{{ target_id }}">
+        <input type="hidden" name="return_to" value="{{ return_to }}">
+
+        {% if needs_reason %}
+        <label>
+          Reason (optional, recorded in audit log)
+          <input name="reason" maxlength="200" autocomplete="off" value="{{ reason }}">
+        </label>
+        <label>
+          Duration (days, 0 = permanent)
+          <input name="days" type="number" min="0" max="36500" value="{{ days }}">
+        </label>
+        {% endif %}
+
+        <label>
+          Your password
+          <input name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="256">
+        </label>
+        {% if requires_totp %}
+          <label>
+            Current 6-digit 2FA code
+            <input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+          </label>
+        {% endif %}
+        {% if requires_operator_secret %}
+          <label>
+            Operator secret
+            <input name="operator_secret" type="password" autocomplete="off" required minlength="16" maxlength="256">
+          </label>
+        {% endif %}
+        <div class="btn-row">
+          <button class="button" type="submit">[ Confirm and run ]</button>
+          <a class="reset-button" href="{{ return_to }}">[ Cancel ]</a>
+        </div>
+      </form>
+      {% when None %}
+        <p class="alert">Your session expired. Please <a href="/login">log in again</a>.</p>
+      {% endmatch %}
+    </div>
+  </section>
+</article>
+{% endblock %}

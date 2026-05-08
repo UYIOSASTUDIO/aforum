@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Audit log · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span><a href="/admin/audit">audit</a>{% endblock %}
+
+{% block content %}
+<article class="thread thread-view">
+  <header class="thread-head">
+    <div class="thread-head-main">
+      <p class="crumb"><a href="/">board</a> / <a href="/admin/audit">audit</a></p>
+      <h1>Audit log</h1>
+      <p class="meta">Last 200 admin actions, newest first. Records carry no IP, user agent or payload — only actor, action, target and time.</p>
+    </div>
+  </header>
+
+  {% if entries.len() == 0 %}
+    <section class="post">
+      <div class="post-content">
+        <p class="empty">No audit entries yet.</p>
+      </div>
+    </section>
+  {% else %}
+    <section class="post">
+      <div class="post-content">
+        <table class="audit-table audit-log-table">
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>Actor</th>
+              <th>Action</th>
+              <th>Target</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in entries %}
+              <tr>
+                <td data-label="When"><code>{{ entry.created_at }}</code></td>
+                <td data-label="Actor">{{ entry.actor }}</td>
+                <td data-label="Action"><code>{{ entry.action }}</code></td>
+                <td data-label="Target">
+                  <code>{{ entry.target_type }}</code>
+                  {% match entry.target_id %}
+                  {% when Some with (id) %}
+                    <code>#{{ id }}</code>
+                  {% when None %}
+                  {% endmatch %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+</article>
+{% endblock %}

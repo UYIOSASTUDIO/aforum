@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}{% if staff_login %}Staff login{% else if mode == "login" %}Log in{% else %}Register{% endif %} · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span>{% if staff_login %}<a href="/staff/login">staff login</a>{% else %}<a href="/{{ mode }}">{% if mode == "login" %}login{% else %}register{% endif %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<header class="thread-head">
+  <div class="thread-head-main">
+    <p class="crumb"><a href="/">board</a> / {% if staff_login %}<a href="/staff/login">staff login</a>{% else %}<a href="/{{ mode }}">{% if mode == "login" %}login{% else %}register{% endif %}</a>{% endif %}</p>
+    <h1>{% if staff_login %}Staff login{% else if mode == "login" %}Log in{% else %}Create account{% endif %}</h1>
+    <p class="meta">{% if staff_login %}Moderator and admin sign-in requires the operator secret.{% else if mode == "login" %}Sign in to post, reply, and manage your account.{% else %}Create a board account to join the boards.{% endif %}</p>
+  </div>
+</header>
+
+<section class="auth-shell">
+  <form class="form-card" method="post" action="{% if staff_login %}/staff/login{% else %}/{{ mode }}{% endif %}">
+    {% match notice %}
+    {% when Some with (message) %}
+      <p class="alert alert-ok">{{ message }}</p>
+    {% when None %}
+    {% endmatch %}
+    {% match error %}
+    {% when Some with (message) %}
+      <p class="alert">{{ message }}</p>
+    {% when None %}
+    {% endmatch %}
+    <label>
+      Username
+      <input name="username" autocomplete="username" required minlength="3" maxlength="16" pattern="[a-zA-Z0-9_\-]+" title="3–16 chars · letters, digits, _ or - · no spaces">
+    </label>
+    <label>
+      Password
+      <input name="password" type="password" autocomplete="{% if mode == "login" %}current-password{% else %}new-password{% endif %}" required minlength="10">
+    </label>
+    {% if staff_login %}
+    <label>
+      Operator secret
+      <input name="operator_secret" type="password" autocomplete="off" required minlength="16" maxlength="256">
+    </label>
+    {% endif %}
+    {% if mode == "register" %}
+    <label>
+      Confirm password
+      <input name="password_confirm" type="password" autocomplete="new-password" required minlength="10">
+    </label>
+    {% endif %}
+    <label class="captcha captcha-puzzle">
+      CAPTCHA
+      <span class="captcha-help">Click the matching point in the large image to submit.</span>
+      <input class="captcha-image-submit" type="image" name="captcha_click" src="/captcha/{{ captcha_token }}.png" alt="Click the matching point in the large image" width="260" height="110">
+    </label>
+    <input type="hidden" name="captcha_token" value="{{ captcha_token }}">
+    <input type="hidden" name="form_ts" value="{{ form_ts }}">
+    <label class="hp-field" aria-hidden="true">
+      Website
+      <input name="website" type="text" tabindex="-1" autocomplete="off">
+    </label>
+  </form>
+</section>
+{% endblock %}

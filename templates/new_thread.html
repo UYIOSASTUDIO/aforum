@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}New thread · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span><a href="/boards">boards</a><span class="sep">/</span><a href="/threads/new">new thread</a>{% endblock %}
+
+{% block content %}
+<header class="thread-head">
+  <div class="thread-head-main">
+    <p class="crumb"><a href="/">board</a> / <a href="/boards">boards</a> / <a href="/threads/new">new thread</a></p>
+    <h1>New thread</h1>
+    <p class="meta">Start a new discussion in one of the board boards.</p>
+  </div>
+</header>
+
+<section class="form-shell">
+  <form class="form-card wide" method="post" action="/threads" enctype="multipart/form-data">
+    {% match current_user %}
+    {% when Some with (user) %}
+      <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+    {% when None %}
+    {% endmatch %}
+    <input type="hidden" name="form_ts" value="{{ form_ts }}">
+    <label class="hp-field" aria-hidden="true">
+      Website (leave empty)
+      <input name="website" type="text" tabindex="-1" autocomplete="off">
+    </label>
+    {% match error %}
+    {% when Some with (message) %}
+      <p class="alert">{{ message }}</p>
+    {% when None %}
+    {% endmatch %}
+    <label>
+      Board
+      <span class="select-shell">
+        <select name="category_id" required>
+          {% for category in categories %}
+            <option value="{{ category.id }}"{% if category.id == selected_category_id %} selected{% endif %}>{{ category.name }}</option>
+          {% endfor %}
+        </select>
+      </span>
+    </label>
+    <label>
+      Title
+      <input name="title" required minlength="4" maxlength="120">
+    </label>
+    <label>
+      Body
+      <textarea name="body" required minlength="10" maxlength="8000"></textarea>
+    </label>
+    <label>
+      Images
+      <input name="attachments" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp">
+    </label>
+    <p class="reply-hint muted">Up to 5 images, 500&nbsp;KB combined — only PNG, JPEG, GIF and WebP are accepted.</p>
+    <button class="button" type="submit">[ Publish ]</button>
+  </form>
+</section>
+{% endblock %}

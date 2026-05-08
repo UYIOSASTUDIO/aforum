@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Account · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span><a href="/account">account</a>{% endblock %}
+
+{% block content %}
+{% match current_user %}
+{% when Some with (user) %}
+<article class="thread thread-view">
+  <header class="thread-head">
+    <div class="thread-head-main">
+      <p class="crumb"><a href="/">board</a> / <a href="/account">account</a></p>
+      <h1>Account · {{ user.username }}</h1>
+      <p class="meta">Change your password, log out other devices, or permanently delete this account.</p>
+    </div>
+  </header>
+
+  {% match notice %}
+  {% when Some with (message) %}
+    <p class="alert alert-ok">{{ message }}</p>
+  {% when None %}
+  {% endmatch %}
+  {% match error %}
+  {% when Some with (message) %}
+    <p class="alert">{{ message }}</p>
+  {% when None %}
+  {% endmatch %}
+
+  {# ===== active-mute notice =====
+       Banned users never reach /account (ban_isolation middleware
+       redirects them long before), so this block is only ever
+       rendered for muted-but-otherwise-functional accounts. #}
+  {% match mute %}
+  {% when Some with (m) %}
+  <section class="post is-pinned">
+    <div class="post-content">
+      <h2>Your account is muted</h2>
+      <p class="post-body">
+        You can read the board normally, but new posts, replies, and
+        posting is blocked while this mute is in effect.
+      </p>
+      <p class="post-body">
+        {% if m.reason.is_empty() %}
+          Reason: <em>not recorded</em>
+        {% else %}
+          Reason: {{ m.reason }}
+        {% endif %}
+        <br>
+        {% match m.expires_at %}
+        {% when Some with (ts) %}
+          You will be able to post again from
+          <code>{{ ts }}</code> UTC onwards.
+        {% when None %}
+          Duration: <strong>permanent</strong> until lifted by an operator.
+        {% endmatch %}
+        <br>
+        {% if !m.banned_by_label.is_empty() %}
+          Issued by: <code>{{ m.banned_by_label }}</code><br>
+        {% endif %}
+        Issued at: <code>{{ m.issued_at }}</code> UTC
+      </p>
+      <p class="post-body muted">
+        If you believe this mute was issued in error, contact an
+        operator out-of-band; the account page does not carry an
+        appeal form for mutes.
+      </p>
+    </div>
+  </section>
+  {% when None %}
+  {% endmatch %}
+
+  {# ===== two-factor authentication ===== #}
+  <section class="post">
+    <div class="post-content">
+      <h2>Two-factor authentication</h2>
+      {% match totp_enrolled_at %}
+      {% when Some with (ts) %}
+        <p class="post-body muted">
+          2FA is enabled for this account. Enrolled at <code>{{ ts }}</code> UTC.
+          {% if totp_required %}Your role requires 2FA, so it cannot be disabled here.{% endif %}
+        </p>
+        {% if !totp_required %}
+        <form class="form-card" method="post" action="/account/totp/disable">
+          <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+          <label>
+            Current 6-digit 2FA code
+            <input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+          </label>
+          <button class="button" type="submit">[ Disable 2FA ]</button>
+        </form>
+        {% endif %}
+      {% when None %}
+        <p class="post-body muted">
+          {% if totp_required %}Your role requires 2FA before the account can continue signing in.{% else %}2FA is optional for member accounts and recommended if you want stronger account protection.{% endif %}
+        </p>
+        <form class="form-card-alt" method="post" action="/account/totp/start">
+          <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+          <button class="button" type="submit">[ Enable 2FA ]</button>
+        </form>
+      {% endmatch %}
+    </div>
+  </section>
+
+  {# ===== change password ===== #}
+  <section class="post">
+    <div class="post-content">
+      <h2>Change password</h2>
+      <p class="post-body muted">
+        Changing your password drops every other live session for this
+        account, so any device you've forgotten to log out of will be
+        kicked when you save.
+      </p>
+      <form class="form-card" method="post" action="/account/password">
+        <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+        <label>
+          Current password
+          <input name="old_password" type="password" autocomplete="current-password" required minlength="10" maxlength="256">
+        </label>
+        <label>
+          New password
+          <input name="new_password" type="password" autocomplete="new-password" required minlength="10" maxlength="256">
+        </label>
+        <label>
+          Confirm new password
+          <input name="new_password_confirm" type="password" autocomplete="new-password" required minlength="10" maxlength="256">
+        </label>
+        {% match totp_enrolled_at %}
+        {% when Some with (_) %}
+        <label>
+          Current 6-digit 2FA code
+          <input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+        </label>
+        {% when None %}
+        {% endmatch %}
+        <button class="button" type="submit">[ Change password ]</button>
+      </form>
+    </div>
+  </section>
+
+  {# ===== log out everywhere ===== #}
+  <section class="post">
+    <div class="post-content">
+      <h2>Log out everywhere</h2>
+      <p class="post-body muted">
+        Drop every active session for this account, including this one.
+        You'll need to log back in afterwards.
+      </p>
+      <form class="form-card-alt" method="post" action="/account/logout-all">
+        <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+        <button class="button" type="submit">[ Log out everywhere ]</button>
+      </form>
+    </div>
+  </section>
+
+  {# ===== delete account ===== #}
+  <section class="post is-pinned">
+    <div class="post-content">
+      <h2>Delete account</h2>
+      <p class="post-body">
+        Deletion is permanent and cannot be undone.  Your username is
+        replaced with a generic <code>[deleted]</code> label across every
+        thread and reply you ever wrote — those messages stay in place
+        so the discussions you participated in remain readable.  Your
+        password hash is overwritten with a value that cannot verify,
+        every active session is dropped, and the original username is
+        removed from the database.
+      </p>
+      <p class="post-body muted">
+        Type your current username (<strong>{{ user.username }}</strong>)
+        below to confirm.
+      </p>
+      <form class="form-card" method="post" action="/account/delete">
+        <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+        <label>
+          Current password
+          <input name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="256">
+        </label>
+        {% match totp_enrolled_at %}
+        {% when Some with (_) %}
+        <label>
+          Current 6-digit 2FA code
+          <input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+        </label>
+        {% when None %}
+        {% endmatch %}
+        <label>
+          Confirm username
+          <input name="confirm_username" autocomplete="off" required minlength="3" maxlength="16">
+        </label>
+        <button class="button" type="submit">[ Delete my account ]</button>
+      </form>
+    </div>
+  </section>
+</article>
+{% when None %}
+  <p class="empty"><a href="/login">Log in</a> to manage your account.</p>
+{% endmatch %}
+{% endblock %}

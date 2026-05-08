@@ -1,0 +1,16 @@
+<a class="thread-row" href="/threads/{{ thread.id }}/{{ thread.slug }}">
+  <span class="thread-title">
+    <span class="catalog-id">{{ thread.id }}</span>
+    {% if thread.is_pinned == 1 %}<span class="badge">Pinned</span>{% endif %}
+    {% if thread.is_locked == 1 %}<span class="badge muted">Locked</span>{% endif %}
+    {{ thread.title }}
+  </span>
+  <span class="thread-meta">
+    {{ thread.category_name }} · {{ thread.author }} · {{ thread.created_at }} · {{ thread.reply_count }} active messages
+    {% if thread.activity_level == 2 %}
+      · <span class="activity-dot activity-dot--inline filled"></span>
+    {% else if thread.activity_level == 1 %}
+      · <span class="activity-dot activity-dot--inline outline"></span>
+    {% endif %}
+  </span>
+</a>

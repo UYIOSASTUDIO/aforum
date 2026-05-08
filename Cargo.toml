@@ -1,0 +1,50 @@
+[package]
+name = "rust_forum"
+version = "0.1.0"
+edition = "2024"
+default-run = "rust_forum"
+
+# The web server (default binary).  `cargo run` and the prod build
+# both target this.
+[[bin]]
+name = "rust_forum"
+path = "src/main.rs"
+
+# Out-of-band admin CLI.  Reaches the same DB the server uses, but
+# never speaks HTTP — its only callers are operators with shell
+# access on the host.  Critical actions (rolle change, totp-reset,
+# audit verify, maintenance toggle) only live here.
+[[bin]]
+name = "forum-admin"
+path = "src/bin/admin.rs"
+
+[lib]
+name = "rust_forum"
+path = "src/lib.rs"
+
+[dependencies]
+aes-gcm = "0.10"
+anyhow = "1"
+argon2 = "0.5"
+askama = "0.12"
+axum = { version = "0.8", features = ["form", "macros", "multipart"] }
+axum-extra = { version = "0.10", features = ["cookie"] }
+base64 = "0.22"
+ammonia = "4"
+clap = { version = "4", features = ["derive"] }
+dotenvy = "0.15"
+hex = "0.4"
+hmac = "0.12"
+image = { version = "0.25", default-features = false, features = ["png"] }
+pulldown-cmark = { version = "0.12", default-features = false, features = ["html"] }
+rand_core = { version = "0.6", features = ["getrandom"] }
+rpassword = "7"
+serde = { version = "1", features = ["derive"] }
+sha1 = "0.10"
+sha2 = "0.10"
+sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "sqlite"] }
+time = "0.3"
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["fs", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

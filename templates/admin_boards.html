@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Boards · Admin · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span><a href="/admin/boards">board admin</a>{% endblock %}
+
+{% block content %}
+<article class="thread thread-view">
+  <header class="thread-head">
+    <div class="thread-head-main">
+      <p class="crumb"><a href="/">board</a> / <a href="/admin/boards">board admin</a></p>
+      <h1>Board Admin</h1>
+      <p class="meta">Create, edit, reorder, and remove empty boards.</p>
+    </div>
+  </header>
+
+  {% match notice %}
+    {% when Some with (message) %}
+      <p class="alert alert-ok">{{ message }}</p>
+    {% when None %}
+  {% endmatch %}
+  {% match error %}
+    {% when Some with (message) %}
+      <p class="alert">{{ message }}</p>
+    {% when None %}
+  {% endmatch %}
+
+  <section class="admin-board-layout">
+    <div>
+      {% match edit_board %}
+        {% when Some with (board) %}
+          <form class="form-card form-card-alt admin-board-form" method="post" action="/admin/boards/{{ board.db_id }}/edit">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <h2>Edit Board</h2>
+            <label>
+              ID
+              <input type="number" name="id" min="1" max="100000" value="{{ board.id }}" required>
+            </label>
+            <label>
+              Name
+              <input type="text" name="name" maxlength="80" value="{{ board.name }}" required>
+            </label>
+            <label>
+              Slug
+              <input type="text" name="slug" maxlength="80" value="{{ board.slug }}" required>
+            </label>
+            <label>
+              Description
+              <textarea name="description" maxlength="240" required>{{ board.description }}</textarea>
+            </label>
+            <label>
+              Your password
+              <input name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="256">
+            </label>
+            <label>
+              Current 6-digit 2FA code
+              <input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+            </label>
+            <label>
+              Operator secret
+              <input name="operator_secret" type="password" autocomplete="off" required minlength="16" maxlength="256">
+            </label>
+            <div class="btn-row">
+              <button type="submit">[ Save ]</button>
+              <a class="reset-button" href="/admin/boards">[ Cancel ]</a>
+            </div>
+          </form>
+        {% when None %}
+          <form class="form-card form-card-alt admin-board-form" method="post" action="/admin/boards">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <h2>New Board</h2>
+            <label>
+              ID
+              <input type="number" name="id" min="1" max="100000" value="{{ next_board_id }}" required>
+            </label>
+            <label>
+              Name
+              <input type="text" name="name" maxlength="80" required>
+            </label>
+            <label>
+              Slug
+              <input type="text" name="slug" maxlength="80" placeholder="generated from name when blank">
+            </label>
+            <label>
+              Description
+              <textarea name="description" maxlength="240" required></textarea>
+            </label>
+            <label>
+              Your password
+              <input name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="256">
+            </label>
+            <label>
+              Current 6-digit 2FA code
+              <input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+            </label>
+            <label>
+              Operator secret
+              <input name="operator_secret" type="password" autocomplete="off" required minlength="16" maxlength="256">
+            </label>
+            <button type="submit">[ Create Board ]</button>
+          </form>
+      {% endmatch %}
+    </div>
+
+    <div class="admin-board-table-wrap">
+      <table class="audit-table admin-boards-table">
+        <thead>
+          <tr>
+            <th>id</th>
+            <th>board</th>
+            <th>slug</th>
+            <th>threads</th>
+            <th>actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for board in boards %}
+            <tr>
+              <td data-label="id"><code>{{ board.id }}</code></td>
+              <td data-label="board">
+                <strong>{{ board.name }}</strong>
+                <span class="admin-board-description">{{ board.description }}</span>
+              </td>
+              <td data-label="slug"><a href="/categories/{{ board.slug }}">{{ board.slug }}</a></td>
+              <td data-label="threads">{{ board.active_thread_count }}</td>
+              <td data-label="actions">
+                <div class="admin-board-actions">
+                  <a href="/admin/boards?edit={{ board.db_id }}">[ Edit ]</a>
+                  <a href="/admin/confirm?action=delete-board&amp;target_id={{ board.db_id }}&amp;return_to=/admin/boards">[ Delete ]</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if boards.len() == 0 %}
+        <p class="empty">No boards yet.</p>
+      {% endif %}
+    </div>
+  </section>
+</article>
+{% endblock %}

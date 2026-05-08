@@ -1,0 +1,7 @@
+.js-required-warning {
+  display: none !important;
+}
+
+.js-gate-content {
+  display: flex !important;
+}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Broadcast · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span><a href="/broadcast">broadcast</a>{% endblock %}
+
+{% block content %}
+<article class="thread thread-view">
+  <header class="thread-head">
+    <div class="thread-head-main">
+      <p class="crumb"><a href="/">board</a> / <a href="/broadcast">broadcast</a></p>
+      <h1>Broadcast</h1>
+      <p class="meta">Official updates and announcements from the board admin.</p>
+    </div>
+  </header>
+
+  {% match current_user %}
+  {% when Some with (user) %}
+    {% if user.role == "admin" %}
+      <section class="post is-pinned">
+        <div class="post-content">
+          <h2>New broadcast</h2>
+          {% match error %}
+          {% when Some with (message) %}
+            <p class="alert">{{ message }}</p>
+          {% when None %}
+          {% endmatch %}
+          <form class="form-card form-card-alt" method="post" action="/broadcast">
+            <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+            <label>
+              Title
+              <input name="title" required minlength="4" maxlength="120">
+            </label>
+            <label>
+              Body
+              <textarea name="body" required maxlength="8000"></textarea>
+            </label>
+            <label>
+              Your password
+              <input name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="256">
+            </label>
+            <label>
+              Current 6-digit 2FA code
+              <input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+            </label>
+            <label>
+              Operator secret
+              <input name="operator_secret" type="password" autocomplete="off" required minlength="16" maxlength="256">
+            </label>
+            <button class="button" type="submit">[ Publish ]</button>
+          </form>
+        </div>
+      </section>
+    {% endif %}
+  {% when None %}
+  {% endmatch %}
+
+  {% if entries.len() == 0 %}
+    <section class="post">
+      <div class="post-content">
+        <p class="empty">No broadcasts yet.</p>
+      </div>
+    </section>
+  {% else %}
+    {% for entry in entries %}
+      <section class="post" id="broadcast-{{ entry.id }}">
+        <aside>
+          <strong>{{ entry.author }}</strong>
+          <span class="muted">{{ entry.created_at }}</span>
+          {% match current_user %}
+          {% when Some with (user) %}
+            {% if user.role == "admin" %}
+              <div class="post-side-actions">
+                <a class="post-action" href="#edit-broadcast-{{ entry.id }}">[ Edit ]</a>
+                <a class="post-action danger" href="/admin/confirm?action=delete-broadcast&amp;target_id={{ entry.id }}&amp;return_to=/broadcast">[ Delete ]</a>
+              </div>
+            {% endif %}
+          {% when None %}
+          {% endmatch %}
+        </aside>
+        <div class="post-content">
+          <h2>{{ entry.title }}</h2>
+          <div class="post-body">{{ entry.body|safe }}</div>
+        </div>
+      </section>
+      {% match current_user %}
+      {% when Some with (user) %}
+        {% if user.role == "admin" %}
+          <section class="reply-panel" id="edit-broadcast-{{ entry.id }}" aria-label="Edit broadcast">
+            <div class="reply-panel-inner">
+              <header class="reply-panel-head">
+                <strong>Edit broadcast</strong>
+                <a class="reply-close" href="#broadcast-{{ entry.id }}">[ X close ]</a>
+              </header>
+              <form class="reply-form reply-form-panel" method="post" action="/broadcast/{{ entry.id }}/edit">
+                <input type="hidden" name="csrf_token" value="{{ user.csrf_token }}">
+                <label>
+                  Title
+                  <input name="title" required minlength="4" maxlength="120" value="{{ entry.title }}">
+                </label>
+                <textarea class="reply-body" name="body" maxlength="8000">{{ entry.raw_body }}</textarea>
+                <label>
+                  Your password
+                  <input name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="256">
+                </label>
+                <label>
+                  Current 6-digit 2FA code
+                  <input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+                </label>
+                <label>
+                  Operator secret
+                  <input name="operator_secret" type="password" autocomplete="off" required minlength="16" maxlength="256">
+                </label>
+                <div class="reply-form-meta">
+                  <button class="reply-submit" type="submit">[ Save ]</button>
+                </div>
+              </form>
+            </div>
+          </section>
+        {% endif %}
+      {% when None %}
+      {% endmatch %}
+    {% endfor %}
+  {% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Users · Admin · SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a><span class="sep">/</span><a href="/admin/users">users</a>{% endblock %}
+
+{% block content %}
+<article class="thread thread-view">
+  <header class="thread-head">
+    <div class="thread-head-main">
+      <p class="crumb"><a href="/">board</a> / <a href="/admin/users">users</a></p>
+      <h1>Users</h1>
+      <p class="meta">
+        Every account on the board.  Click a username to see the per-user
+        moderation controls.  Admins can also change roles; moderators
+        can only mute or ban members and trusted users.
+      </p>
+    </div>
+  </header>
+
+  <section class="post">
+    <div class="post-content">
+      <form class="admin-users-search" method="get" action="/admin/users">
+        <label>
+          Search
+          <input class="search-input" name="q" value="{{ search_query }}" placeholder="username or id">
+        </label>
+        <button class="reset-button admin-users-search-button" type="submit">[ Search ]</button>
+        <a class="reset-button" href="/admin/users">[ Reset ]</a>
+      </form>
+
+      <table class="audit-table admin-users-table">
+        <thead>
+          <tr>
+            <th><a class="{% if sort_id.active %}is-active{% endif %}" href="{{ sort_id.href }}">id</a></th>
+            <th><a class="{% if sort_name.active %}is-active{% endif %}" href="{{ sort_name.href }}">username</a></th>
+            <th>role</th>
+            <th>status</th>
+            <th>2FA</th>
+            <th><a class="{% if sort_created.active %}is-active{% endif %}" href="{{ sort_created.href }}">created</a></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td data-label="id"><code>#{{ u.id }}</code></td>
+              <td data-label="username">
+                <a href="/admin/users/{{ u.id }}"><strong>{{ u.username }}</strong></a>
+              </td>
+              <td data-label="role"><code>{{ u.role }}</code></td>
+              <td data-label="status">
+                {% if u.is_deleted == 1 %}
+                  <span class="admin-user-status"><span class="admin-user-status-label">deleted</span><span class="status-dot status-dot--warn"></span></span>
+                {% else if u.active_ban_count > 0 %}
+                  <span class="admin-user-status"><span class="admin-user-status-label">{% if u.active_mute_count > 0 && u.active_ban_count == u.active_mute_count %}muted{% else %}banned{% endif %}</span><span class="status-dot status-dot--warn"></span></span>
+                {% else %}
+                  <span class="admin-user-status"><span class="admin-user-status-label">active</span><span class="status-dot status-dot--ok"></span></span>
+                {% endif %}
+              </td>
+              <td data-label="2FA">
+                {% match u.totp_enrolled_at %}
+                {% when Some with (_ts) %}
+                  enrolled
+                {% when None %}
+                  &mdash;
+                {% endmatch %}
+              </td>
+              <td data-label="created"><code>{{ u.created_at }}</code></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if users.len() == 0 %}
+        <p class="empty">No users match this search.</p>
+      {% endif %}
+    </div>
+  </section>
+</article>
+{% endblock %}

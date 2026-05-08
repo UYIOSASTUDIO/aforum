@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}SAMIZDAT{% endblock %}
+
+{% block footer_context %}<a href="/">board</a>{% endblock %}
+
+{% block content %}
+<div class="cw-stack home">
+
+  {% match notice %}
+  {% when Some with (message) %}
+    <p class="alert alert-ok">{{ message }}</p>
+  {% when None %}
+  {% endmatch %}
+
+  <section class="home-welcome block-text">
+    <h1>[ SAMIZDAT ]</h1>
+    <p>
+      Welcome to SAMIZDAT, an anonymous space for uncensored discussion and the exchange of information.
+    </p>
+  </section>
+
+  <section class="home-columns" aria-label="Board overview">
+
+    <aside class="home-column home-column-side">
+      <section class="home-panel">
+        <h3>[ Boards ]</h3>
+        <ul class="boards-list">
+          {% for category in categories %}
+          <li>
+            {% match current_user %}
+            {% when Some with (_) %}
+            <a href="/categories/{{ category.slug }}">
+              <span class="boards-bullet" aria-hidden="true">-</span>
+              <span class="boards-name">{{ category.name }}</span>
+              <span class="boards-count">{{ category.thread_count }}</span>
+            </a>
+            {% when None %}
+            <a href="/login">
+              <span class="boards-bullet" aria-hidden="true">-</span>
+              <span class="boards-name">{{ category.name }}</span>
+              <span class="boards-count">{{ category.thread_count }}</span>
+            </a>
+            {% endmatch %}
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <section class="home-panel">
+        <h3>[ Latest Broadcasts ]</h3>
+        <div class="broadcast-list">
+          {% for b in latest_broadcasts %}
+          <a class="broadcast-row" href="/broadcast#broadcast-{{ b.id }}">
+            <span class="broadcast-title">{{ b.title }}</span>
+            <span class="broadcast-date">{{ b.created_at }}</span>
+            <span class="broadcast-preview">{{ b.preview }}</span>
+          </a>
+          {% endfor %}
+          {% if latest_broadcasts.len() == 0 %}
+          <p class="empty">No broadcasts have been published yet.</p>
+          {% endif %}
+        </div>
+      </section>
+    </aside>
+
+    <section class="home-column home-column-main">
+      <section class="home-panel">
+        <h3>[ Active Threads ]</h3>
+        <div class="mini-threads">
+          {% for thread in active_threads %}
+          {% match current_user %}
+          {% when Some with (_) %}
+          <a class="mt-row" href="/threads/{{ thread.id }}/{{ thread.slug }}">
+            <span class="mt-id">{{ thread.id }}</span>
+            <span class="mt-name">{{ thread.title }}</span>
+            <span class="mt-author">{{ thread.author }}</span>
+            <span class="mt-date">{{ thread.created_day }}</span>
+            <span class="mt-count">{{ thread.reply_count }}</span>
+          </a>
+          {% when None %}
+          <a class="mt-row" href="/login">
+            <span class="mt-id">{{ thread.id }}</span>
+            <span class="mt-name">{{ thread.title }}</span>
+            <span class="mt-author">{{ thread.author }}</span>
+            <span class="mt-date">{{ thread.created_day }}</span>
+            <span class="mt-count">{{ thread.reply_count }}</span>
+          </a>
+          {% endmatch %}
+          {% endfor %}
+          {% if active_threads.len() == 0 %}
+          <p class="empty">No active threads yet.</p>
+          {% endif %}
+        </div>
+      </section>
+    </section>
+
+    <aside class="home-column home-column-side">
+      <section class="home-panel">
+        <h3>[ Status ]</h3>
+        <dl class="stat-grid">
+          <dt>threads</dt>     <dd>{{ stats.threads }}</dd>
+          <dt>replies</dt>       <dd>{{ stats.posts }}</dd>
+          <dt>broadcasts</dt>  <dd>{{ stats.broadcasts }}</dd>
+        </dl>
+      </section>
+
+      <section class="home-panel">
+        <h3>[ Canary ]</h3>
+        <div class="canary">
+          {% match canary.signed_at %}
+          {% when Some with (signed_at) %}
+          <p class="canary-line">
+            <span class="canary-key">last signed</span>
+            <span class="canary-val">{{ signed_at }}</span>
+          </p>
+          {% match canary.message %}
+          {% when Some with (msg) %}
+          <p class="canary-msg">{{ msg }}</p>
+          {% when None %}
+          {% endmatch %}
+          {% when None %}
+          <p class="canary-line canary-empty">no canary signed yet</p>
+          {% endmatch %}
+        </div>
+      </section>
+    </aside>
+
+  </section>
+</div>
+{% endblock %}
