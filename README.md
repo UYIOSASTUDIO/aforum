@@ -1,4 +1,4 @@
-# SAMIZDAT
+# aforum
 
 A small production-minded board built with Rust, Axum, Askama templates, SQLite, server-side sessions, and Argon2 password hashing.
 
